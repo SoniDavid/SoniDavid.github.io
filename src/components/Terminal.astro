@@ -1,0 +1,135 @@
+---
+import { profile, links } from '../data/profile';
+interface Props { stages: { id: string; title: string }[]; }
+const { stages } = Astro.props;
+---
+<div class="term" data-stages={JSON.stringify(stages)} data-links={JSON.stringify(links)}>
+  <div class="bar"><span>soni@monterrey: ~</span></div>
+  <div class="screen">
+    <div class="log" aria-hidden="true">
+      <p class="line"><span class="ps">soni@monterrey:~$</span> <span class="cmd">sudo systemctl start david-soni.service</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started control.service<span class="opt"> - Sliding mode, NMPC, LQG</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started vision.service<span class="opt"> - Visual servoing, detection, LiDAR fusion</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started simulation.service<span class="opt"> - Gazebo, Isaac Sim, MuJoCo</span></p>
+      <p class="line gap"><span class="dot">●</span> david-soni.service - Robotics Developer</p>
+      <p class="line ind">Loaded: loaded (/mx/monterrey/david-soni.service; enabled)</p>
+      <p class="line ind">Active: <span class="ok">active (running)</span> since Aug 2023</p>
+    </div>
+    <h1>{profile.name}</h1>
+    <p class="role">{profile.role}</p>
+    <div class="cta">
+      <a class="btn main" href="#projects">See projects</a>
+      <a class="btn" href={links.cv}>Download CV</a>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+    <div class="out" role="log" aria-live="polite"></div>
+    <form class="prompt" hidden>
+      <label for="cli"><span class="ps">soni@monterrey:~$</span><span class="sr">Terminal command</span></label>
+      <input id="cli" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="type help" />
+    </form>
+  </div>
+</div>
+
+<style>
+  .term { background: var(--term); border: 4px solid var(--frame); border-radius: 8px; box-shadow: 0 0 0 3px #0a0924, 0 12px 0 3px rgb(6 5 26 / 0.5); font: 400 1rem/1.55 var(--menu); overflow: hidden; }
+  .bar { background: linear-gradient(180deg, var(--win-top), var(--win-bottom)); border-bottom: 4px solid var(--frame); padding: 0.4rem 0.9rem; font-size: 0.95rem; }
+  .screen { padding: clamp(1rem, 3vw, 1.8rem); }
+  .line { margin: 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .gap { margin-top: 0.9rem; color: var(--text); }
+  .ind { padding-left: 2ch; }
+  b { font-weight: 400; color: var(--frame-dim); }
+  i, .ok, .dot { font-style: normal; color: var(--green); }
+  .ps { color: var(--cyan); }
+  .cmd { color: var(--text); }
+  h1 { font-size: clamp(4rem, 13vw, 8rem); line-height: 0.8; margin: 1.6rem 0 0.8rem; color: var(--yellow); text-shadow: 0.045em 0.045em 0 #a34a1c; }
+  .role { font: 400 clamp(1.1rem, 2.4vw, 1.35rem)/1.45 var(--body); margin: 0 0 1.4rem; max-width: 34ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .prompt { display: flex; gap: 1ch; margin-top: 1.4rem; align-items: baseline; }
+  .prompt[hidden] { display: none; }
+  .prompt label { white-space: nowrap; }
+  input { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 2px solid #2d2a72; color: var(--text); font: inherit; padding: 0.15rem 0; caret-color: var(--yellow); }
+  input:focus { outline: none; border-color: var(--yellow); }
+  input::placeholder { color: var(--frame-dim); opacity: 1; }
+  .out:not(:empty) { margin-top: 1.4rem; max-height: 15rem; overflow-y: auto; }
+  .out :global(p) { margin: 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .out :global(p.in) { color: var(--text); }
+  .log.typing .line { visibility: hidden; }
+  .log.typing .line.on { visibility: visible; }
+  @media (max-width: 720px) { .opt { display: none; } .term { font-size: 0.875rem; } input { font-size: 16px; } }
+</style>
+
+<script>
+  const term = document.querySelector<HTMLElement>('.term')!;
+  const log = term.querySelector<HTMLElement>('.log')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Intro: type the command, then reveal the log. Any key or click finishes it.
+  if (!still && !sessionStorage.getItem('booted')) {
+    sessionStorage.setItem('booted', '1');
+    const lines = [...log.querySelectorAll<HTMLElement>('.line')];
+    const cmd = log.querySelector<HTMLElement>('.cmd')!;
+    const text = cmd.textContent!;
+    let timers: number[] = [];
+    const finish = () => { timers.forEach(clearTimeout); cmd.textContent = text; log.classList.remove('typing'); };
+    log.classList.add('typing');
+    lines[0].classList.add('on');
+    cmd.textContent = '';
+    [...text].forEach((_, i) => timers.push(window.setTimeout(() => (cmd.textContent = text.slice(0, i + 1)), 250 + i * 28)));
+    const t0 = 250 + text.length * 28 + 250;
+    lines.slice(1).forEach((l, i) => timers.push(window.setTimeout(() => l.classList.add('on'), t0 + i * 170)));
+    timers.push(window.setTimeout(finish, t0 + lines.length * 170));
+    addEventListener('pointerdown', finish, { once: true });
+    addEventListener('keydown', finish, { once: true });
+  }
+
+  const form = term.querySelector<HTMLFormElement>('.prompt')!;
+  const input = form.querySelector('input')!;
+  const out = term.querySelector<HTMLElement>('.out')!;
+  const stages: { id: string; title: string }[] = JSON.parse(term.dataset.stages!);
+  const links: Record<string, string> = JSON.parse(term.dataset.links!);
+  const past: string[] = [];
+  let at = 0;
+  form.hidden = false;
+
+  const print = (s: string, cls = '') => { const p = document.createElement('p'); p.textContent = s; p.className = cls; out.append(p); };
+  const go = (href: string, msg: string) => { print(msg); setTimeout(() => (location.href = href), 350); };
+  const status = 'david-soni.service - Robotics Developer\n  Active: active (running)\n  Tasks: control, vision, simulation, guitar practice';
+
+  const run = (raw: string) => {
+    const [cmd, ...args] = raw.trim().replace(/^sudo\s+/, '').split(/\s+/);
+    const arg = args.join(' ').toLowerCase();
+    switch (cmd.toLowerCase()) {
+      case '': return;
+      case 'help': return print('ls                 list projects\nopen <project>     go to a project, e.g. open fxteso\nwhoami             short bio\nsystemctl status   service status\ncv                 open my CV\ncontact            how to reach me\nclear              clean this up');
+      case 'ls': return print(stages.map((s) => s.id.padEnd(12) + s.title).join('\n'));
+      case 'open': case 'cd': case 'cat': {
+        const hit = stages.find((s) => s.id === arg.replace(/\/$/, ''));
+        return hit ? go(`/projects/${hit.id}/`, `Loading ${hit.title}...`) : print(arg ? `${cmd}: ${arg}: no such project. Try ls.` : `${cmd}: which project? Try ls.`);
+      }
+      case 'whoami': return print('David Soni. Robotics developer from Monterrey: control, computer vision, simulation. Also guitar, photography and too many JRPGs.');
+      case 'systemctl':
+        if (arg.startsWith('stop') || arg.startsWith('disable') || arg.startsWith('kill')) return print('Failed to stop david-soni.service: too many robots still need tuning.');
+        if (arg.startsWith('restart')) return print('Restarting david-soni.service... coffee dependency satisfied.');
+        return print(status);
+      case 'cv': return go(links.cv, 'Opening cv.pdf...');
+      case 'contact': return print(`email     ${links.email}\nlinkedin  ${links.linkedin}\ngithub    ${links.github}`);
+      case 'clear': return out.replaceChildren();
+      case 'rm': return print("rm: cannot remove 'david-soni': still in beta.");
+      case 'exit': case 'logout': return print('There is no escape from this dungeon. Scroll down instead.');
+      case 'guitar': case 'play': return go('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'Tuning...');
+      default: return print(`${cmd}: command not found. Try help.`);
+    }
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value;
+    if (v.trim()) { past.push(v); at = past.length; print(`$ ${v}`, 'in'); }
+    run(v); input.value = ''; out.scrollTop = out.scrollHeight;
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+    input.value = past[at] ?? '';
+  });
+</script>

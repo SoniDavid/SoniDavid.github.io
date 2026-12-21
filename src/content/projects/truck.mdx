@@ -1,0 +1,75 @@
+---
+title: Embedded tractor
+short: Embedded truck
+order: 6
+sprite: truck
+summary: A scale tractor built on microcontrollers, first streaming live telemetry and later driving its own waypoints.
+role: Embedded software
+dates: Feb – Jun 2025, Nov 2025
+status: Completed
+stack: [STM32, ESP32, FreeRTOS, CAN, Raspberry Pi 4, MQTT]
+cover: ../../assets/truck/tractor.jpg
+coverAlt: Laser-cut scale tractor with yellow wheels on a workbench
+---
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import Video from '../../components/Video.astro';
+import Flow from '../../components/Flow.astro';
+import lcd from '../../assets/truck/lcd.jpg';
+import bread from '../../assets/truck/breadboard.jpg';
+import pcb from '../../assets/truck/pcb.jpg';
+import keypad from '../../assets/truck/keypad.jpg';
+import fpga from '../../assets/truck/fpga.jpg';
+import v1 from '../../assets/truck/yt-C8qpk20l40U.jpg';
+import v2 from '../../assets/truck/yt-NnBNtv2ZYZw.jpg';
+import v3 from '../../assets/truck/yt-iJyiJJFA5vY.jpg';
+import v4 from '../../assets/truck/yt-_7gL2t0C7UQ.jpg';
+import v5 from '../../assets/truck/yt-Ivq_Dl1afUk.jpg';
+
+Two courses, one idea: a small tractor whose brain is a network of microcontrollers. John Deere was the industry partner of the first one.
+
+## Phase 1: telemetry
+
+The first tractor simulates how a real one drives. You press the accelerator or the brake, and it computes engine speed, vehicle speed and gear in real time.
+
+<Flow steps={[
+  { name: 'STM32', note: 'Reads pedals, drives motors and LCD with FreeRTOS' },
+  { name: 'ESP32', note: 'Runs the automatic transmission model' },
+  { name: 'MQTT over Wi-Fi', note: 'Publishes the results' },
+  { name: 'Raspberry Pi 4', note: 'Plots live data and saves it to CSV' },
+]} />
+
+I like how low-level this one is: the STM32 peripherals, such as the clock, ADC, PWM and UART, are configured directly through registers. One lesson came from the pins: the LCD and the motor PWM were competing for the same ones, so we moved the display to another port.
+
+<Row ratio="4 / 3">
+  <Figure src={bread} alt="Breadboard with an STM32, an ESP32, LEDs and an LCD showing speed and gear" caption="First full prototype: STM32, ESP32 and LCD on a breadboard." />
+  <Figure src={lcd} alt="LCD screen reading Rpm 1016 and Sp 15" caption="Engine speed and vehicle speed, live on the tractor." />
+</Row>
+
+Team: David Soni, Abraham Maldonado, Alexandro Cárdenas and Fernando Proal.
+
+## Phase 2: waypoints
+
+The second tractor drives itself. It follows an upside-down U made of seven waypoints, first by counting wheel encoder pulses and then by using its position from an external camera, which works like a small indoor GPS.
+
+All the boards talk over a CAN bus: encoder, orientation, motor commands and camera position each have their own message. When the tractor enters a waypoint, it sounds a buzzer or turns its wheels.
+
+<Row>
+  <Video id="C8qpk20l40U" title="Fixed trajectory using only the encoder" poster={v1} />
+  <Video id="_7gL2t0C7UQ" title="Same path using the camera position" poster={v4} />
+</Row>
+<Row cols={3}>
+  <Video id="NnBNtv2ZYZw" title="Signal at each waypoint" poster={v2} />
+  <Video id="iJyiJJFA5vY" title="Signal at each waypoint, terminal output" poster={v3} />
+  <Video id="Ivq_Dl1afUk" title="Camera position, terminal output" poster={v5} />
+</Row>
+
+Team: David Soni, Samuel Cabrera, Abraham Maldonado and David Lomelí.
+
+## From the workbench
+
+<Row cols={3} ratio="1 / 1">
+  <Figure src={pcb} alt="Hand-milled copper circuit board with green and yellow buttons, and a guitar in the background" caption="Control pad milled in copper. Guitar for scale." />
+  <Figure src={keypad} alt="Two hands holding a green button board wired to an FPGA and a seven-segment display" caption="Testing a button board and a seven-segment display." />
+  <Figure src={fpga} alt="DE10-Lite FPGA board wired to two breadboards" caption="Early wiring with a DE10-Lite FPGA board." />
+</Row>

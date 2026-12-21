@@ -1,0 +1,49 @@
+---
+title: Three fisheye cameras, one floor
+short: Stitching
+order: 8
+sprite: stitching
+summary: A CUDA pipeline that rectifies three ceiling cameras and joins them into a single top view of the flight lab.
+role: C++ and CUDA development
+dates: Jul – Aug 2025
+status: Completed
+stack: [C++, CUDA, OpenCV, RTSP, Python]
+repo: https://github.com/SoniDavid/stitchmrsl
+cover: ../../assets/stitching/panorama.jpg
+coverAlt: Stitched top view of the flight lab floor from three cameras
+---
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import Flow from '../../components/Flow.astro';
+import izq from '../../assets/stitching/izquierda.jpg';
+import cen from '../../assets/stitching/central.jpg';
+import der from '../../assets/stitching/derecha.jpg';
+import pano from '../../assets/stitching/panorama.jpg';
+
+## The problem
+
+The flight lab has three fisheye cameras on the ceiling. Each one sees only part of the floor, and the lens bends every straight line. To follow a robot across the whole room you need one flat image.
+
+<Row cols={3}>
+  <Figure src={izq} alt="Fisheye view of the left part of the lab floor with a curved blue rectangle" caption="Left camera." />
+  <Figure src={cen} alt="Fisheye view of the center of the lab floor with calibration boards" caption="Center camera." />
+  <Figure src={der} alt="Fisheye view of the right part of the lab floor with an orange tube" caption="Right camera." />
+</Row>
+
+## How it works
+
+<Flow steps={[
+  { name: 'Capture', note: 'Three RTSP streams, each frame with a timestamp' },
+  { name: 'Synchronize', note: 'Matches frames despite network jitter and drops' },
+  { name: 'Rectify', note: 'Removes the fisheye distortion on the GPU' },
+  { name: 'Warp', note: 'Moves each view onto the same floor plane' },
+  { name: 'Blend', note: 'Joins the overlaps into one image' },
+]} />
+
+I wrote it in C++ with CUDA, starting from a Python version used for calibration. Recording and processing are separate steps, so a slow frame never costs you a recording.
+
+## The result
+
+<Figure src={pano} alt="Single top view of the whole lab floor, where the blue tape forms a nearly straight rectangle" caption="The three views joined. The blue tape rectangle is straight again, and you can still see the overlaps and a passing leg." sizes="(max-width: 1120px) 92vw, 1120px" />
+
+Built at the Robotics System Control Laboratory, with contributions from [saucesaft](https://github.com/saucesaft) and [ElMizil](https://github.com/ElMizil).

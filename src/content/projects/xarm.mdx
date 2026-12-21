@@ -1,0 +1,67 @@
+---
+title: xArm Lite 6 control under disturbance
+short: xArm Lite 6
+order: 7
+sprite: xarm
+summary: Comparing model-based and model-free control on a real six-axis arm while something keeps pushing it off course.
+role: Control and experiments
+dates: Feb – May 2026
+status: Tested on hardware
+results:
+  - { value: "+20%", label: "error under disturbance with a model of the arm" }
+  - { value: "+33%", label: "error under the same disturbance without one" }
+stack: [ROS 2, MoveIt Servo, xArm SDK, Python]
+team: [David Soni, Abraham Maldonado, David Lomelí, Irvin Ornelas]
+repo: https://github.com/SoniDavid/TE3001B_Control
+cover: ../../assets/xarm/cover.jpg
+coverAlt: White xArm Lite 6 robot arm over a wooden table in the lab
+---
+import Row from '../../components/Row.astro';
+import Clip from '../../components/Clip.astro';
+import XarmBars from '../../components/XarmBars.astro';
+import XarmRuns from '../../components/XarmRuns.astro';
+import arm from '../../assets/xarm/xarm-arm.jpg';
+import rviz from '../../assets/xarm/xarm-rviz.jpg';
+
+## The question
+
+If something keeps disturbing a robot arm, is it worth using a full physical model of the arm to control it? We tested that on a real xArm Lite 6 with six joints, in the Robotics Fundamentals course at Tec de Monterrey.
+
+## Model against no model
+
+The task was placing components on a circuit board, on a 2 by 2 grid. We compared two controllers:
+
+- **Computed torque control** uses the arm's mass, gravity and friction to predict the effort each joint needs, and adds a robust term for what the model gets wrong.
+- **Cartesian PD** knows nothing about the arm. It only reacts to the position error.
+
+<XarmBars />
+
+<div class="scroll">
+
+| Tracking error (RMSE) | No disturbance | With random disturbance | Change |
+|---|---|---|---|
+| Computed torque | 29.4 mm | about 35.3 mm | about +20% |
+| Cartesian PD | 29.2 mm | about 38.9 mm | about +33% |
+
+</div>
+
+With nothing pushing, they are equal. The model pays off once the disturbance starts.
+
+## Drawing an eight
+
+In a second lab the arm traced a figure eight with the Cartesian PD controller while we injected disturbances into its velocity commands.
+
+<Row ratio="4 / 3">
+  <Clip src="/media/xarm-arm.mp4" poster={arm} label="The white xArm Lite 6 moving over a wooden table" caption="The arm during the lab." />
+  <Clip src="/media/xarm-rviz.mp4" poster={rviz} label="Screen showing a 3D model of the arm following a green figure eight" caption="The same arm in RViz, with the target path in green." />
+</Row>
+
+Move over the charts to compare the four runs at the same moment.
+
+<XarmRuns />
+
+With a disturbance, the error more than doubled. Smoothing the commands with a low-pass filter did not help either: the error stayed at 81 mm.
+
+The speed charts suggest why. With a disturbance, the command sat at the 12 cm/s limit for about half of the first minute, and for about three quarters of it with the filter. An arm that is already at full speed has nothing left to catch up with. Even so, it stayed stable in every run.
+
+I later worked on a master-slave setup, where one arm follows the movements of another.

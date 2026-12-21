@@ -1,0 +1,48 @@
+---
+title: Puzzlebot that drives a mini city
+short: Puzzlebot
+order: 4
+sprite: puzzlebot
+summary: A small robot that follows lanes, reads traffic signs and obeys traffic lights with a single camera.
+role: Perception, control and integration
+dates: Feb – Jun 2026
+status: Completed
+stack: [ROS 2, Jetson Nano, YOLOv8, TensorRT, OpenCV, ESP32]
+team: [David Soni, David Lomelí, Abraham Maldonado]
+repo: https://github.com/SoniDavid/TE3002B_mcrChallenge
+cover: ../../assets/puzzlebot/junction.jpg
+coverAlt: Puzzlebot at an intersection of a printed track, facing a left-turn sign
+---
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import Flow from '../../components/Flow.astro';
+import front from '../../assets/puzzlebot/front.jpg';
+import track from '../../assets/puzzlebot/track.jpg';
+import junction from '../../assets/puzzlebot/junction.jpg';
+
+## The challenge
+
+A Puzzlebot has to drive through a printed mini city on its own. It follows the lanes, detects the dashed lines that mark an intersection, turns where the sign says, and respects stop, give-way and construction signs as well as the traffic light. Its only view of the world is one forward camera.
+
+This was the Manchester Robotics challenge of the Intelligent Robotics course at Tec de Monterrey.
+
+## How it works
+
+<Flow steps={[
+  { name: 'Camera', note: 'Undistorted and streamed at several sizes' },
+  { name: 'Lane follower', note: 'Finds the lines and proposes a motion' },
+  { name: 'Slew limiter', note: 'Bounds acceleration so nothing jumps' },
+  { name: 'Speed controller', note: 'PI loop on the measured speed' },
+  { name: 'ESP32', note: 'Drives the motors through micro-ROS' },
+]} />
+
+The work is split between two computers. The Jetson Nano on the robot runs everything that must react fast: lanes, traffic light, odometry and control. A laptop runs YOLOv8 with TensorRT to read the signs and sends the results back over the network.
+
+A state machine decides the behavior by scaling the speed. A red light or a stop sign brings the speed to zero without ever touching the steering, so the robot stays in its lane while it brakes.
+
+We also ported the lane follower and the traffic light detector to C++ to save processor and memory on the Jetson.
+
+<Row ratio="4 / 5">
+  <Figure src={track} alt="Top view of the printed track with lanes, curves and intersections, and the robot at the bottom" caption="The track, with the robot in the outer lane." />
+  <Figure src={front} alt="Puzzlebot on the track with orange wheels and a sign behind it" caption="Jetson Nano, wide camera and motor board on an acrylic frame." />
+</Row>

@@ -1,0 +1,72 @@
+---
+title: Quadruped that learns to climb stairs
+short: Go2 stairs
+order: 3
+sprite: go2
+summary: Reinforcement learning for a simulated Unitree Go2 that climbs 15 cm stairs from a noisy LiDAR map.
+role: Personal research project
+dates: Nov – Dec 2026
+status: Simulation only
+results:
+  - { value: "91%", label: "of 15 cm stair climbs completed with a noisy LiDAR map" }
+  - { value: "72%", label: "with the same recipe, before training on map errors" }
+  - { value: "8", label: "training seeds per recipe, to rule out luck" }
+stack: [MuJoCo MJX, JAX, PPO, Python, ONNX]
+repo: https://github.com/SoniDavid/go2_mjx_rl
+cover: ../../assets/go2/rough.jpg
+coverAlt: Simulated Unitree Go2 walking over uneven blocks
+---
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import Clip from '../../components/Clip.astro';
+import rough from '../../assets/go2/rough.jpg';
+import asc from '../../assets/go2/asc15.jpg';
+import desc from '../../assets/go2/desc13.jpg';
+import training from '../../assets/go2/training.jpg';
+import terrains from '../../assets/go2/terrains.jpg';
+import robot from '../../assets/go2/robot.jpg';
+
+<Row>
+  <Clip src="/media/go2-rough.mp4" poster={rough} label="Simulated Go2 walking over uneven blocks" caption="Walking over uneven blocks." />
+  <Clip src="/media/go2-training.mp4" poster={training} label="Simulated Go2 crossing the training terrains" caption="A tour of the training grid, tile by tile." />
+</Row>
+
+## The goal
+
+Teach a four-legged robot to climb real-size stairs, and find out which parts of the training matter. The policy is trained with PPO in MuJoCo MJX, then tested in a separate and stricter simulator setup: full collisions, motor torque and speed limits, and a height map built from a simulated chin LiDAR that drifts and arrives 0.1 s late.
+
+There was no robot available, so everything here is simulation. The robot-side code is ready to run the same policy.
+
+<Figure src={terrains} alt="Grid of twelve training terrains, among them stairs, boxes, slopes, gaps, stepping stones and waves" caption="Twelve kinds of training terrain, shown at high difficulty." sizes="(max-width: 1120px) 92vw, 1120px" />
+
+## What I learned
+
+- **Point the robot at the stairs.** In a 40-run experiment planned in advance, every recipe that did not aim the walking commands at the stairs climbed nothing.
+- **A late map is fine, a misplaced one is not.** Map content arriving 0.1 s late cost nothing. Reading the map from a pose 40 ms old cut climbs from 78% to 32%.
+- **Train with the errors you will meet.** Adding the map's own mistakes during training raised success and made results far less dependent on luck.
+
+<Row>
+  <Clip src="/media/go2-asc15.mp4" poster={asc} label="Go2 climbing 15 cm stairs, seen from both sides" caption="Climbing 15 cm steps." />
+  <Clip src="/media/go2-desc13.mp4" poster={desc} label="Go2 walking down 13 cm stairs, seen from both sides" caption="Going down 13 cm steps." />
+</Row>
+
+## Results
+
+Eight training seeds per recipe, 300 climbs of 15 cm stairs per policy.
+
+<div class="scroll">
+
+| Training recipe | Success, LiDAR map | Success, perfect map |
+|---|---|---|
+| Stairs | 72% ± 15 | 88% |
+| Stairs + map errors | 91% ± 5 | 79% |
+
+</div>
+
+The gain is not free: with a perfect map, the second recipe loses 9 points. Step height matters too. The best policy of the first recipe climbed 98% of 13 cm steps, 87% at 15 cm and only 43% at 17 cm.
+
+## Credits
+
+Built on MuJoCo Playground, Brax PPO and PGTT. The Go2 model comes from MuJoCo Menagerie.
+
+<Figure src={robot} alt="Render of the Unitree Go2 on a blue checkered floor" caption="The Unitree Go2 model in MuJoCo." sizes="(max-width: 1120px) 92vw, 1120px" />

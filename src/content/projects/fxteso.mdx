@@ -1,0 +1,92 @@
+---
+title: Drone that follows a moving target by sight
+short: FxTESO drone
+order: 5
+sprite: fxteso
+summary: A quadrotor that stays over a moving robot using only its camera and its attitude estimate, while an observer works out the wind from the image.
+role: Research project, author
+dates: Aug – Dec 2026
+status: Flown on hardware
+stack: [ROS 2, PX4, C++, Python, Raspberry Pi 5, Gazebo, OpenCV]
+team: [David Soni, "Advisor: Herman Castañeda Cuevas"]
+repo: https://github.com/SoniDavid/fxteso_ibvs
+cover: ../../assets/fxteso/cover.jpg
+coverAlt: Lab camera view of the quadrotor flying behind a yellow Dingo ground robot
+results:
+  - { value: "100%", label: "marker lock: hovering, in fan wind and over the moving target" }
+  - { value: "7 cm", label: median offset while hovering at 1.2 m }
+  - { value: "3 of 3", label: moving-target flights clean }
+  - { value: "0.4 N", label: "steady push from a fan, estimated and rejected in flight" }
+---
+import Video from '../../components/Video.astro';
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import Flow from '../../components/Flow.astro';
+import hover from '../../assets/fxteso/poster-hover.jpg';
+import depth from '../../assets/fxteso/poster-depth.jpg';
+import dingo from '../../assets/fxteso/poster-dingo.jpg';
+import bench from '../../assets/fxteso/bench.jpg';
+import talk from '../../assets/fxteso/talk.jpg';
+import gz from '../../assets/lab/ibvs-gazebo.jpg';
+import tel from '../../assets/lab/ibvs-telemetry.jpg';
+import flight from '../../assets/fxteso/flight-dingo.jpg';
+
+## The problem
+
+Indoors there is no GPS, so a drone has to find its target with its own sensors. A downward camera sees the target directly, but three things go wrong at once: the target can leave the image, nobody tells the drone how fast the target moves, and wind pushes it away at random.
+
+The question behind the project: can a quadrotor track a moving target under wind using only its camera and its attitude estimate, with an observer recovering everything else from the image?
+
+## How it works
+
+<Flow steps={[
+  { name: 'Camera', note: 'Downward view of an ArUco marker, 50 times per second' },
+  { name: 'Image features', note: 'Offset, height and heading, measured in the image' },
+  { name: 'Observer (FxTESO)', note: 'Estimates feature speed, wind and target motion' },
+  { name: 'Controller', note: 'Adaptive sliding mode that cancels the estimated push' },
+  { name: 'PX4', note: 'Tracks the requested thrust and tilt' },
+]} />
+
+This is image-based visual servoing: the error is measured directly in the image instead of rebuilding a 3D position first. Tilting the drone also tilts its camera, so the image points are re-projected onto a virtual camera that always stays level.
+
+The fixed-time extended state observer treats everything unknown, wind and target motion together, as one extra state. The controller then cancels it directly instead of waiting for the error to grow.
+
+Motion capture feeds only PX4's own estimator for safety and attitude. The control law never sees a position or a velocity.
+
+## From simulation to the real drone
+
+The vision, observer and controller code is the same in all five stages. Each stage makes one more part real, so any difference can be traced to that part.
+
+<div class="scroll">
+
+| | Analytic | Gazebo | PX4 SITL | HITL | Aircraft |
+|---|---|---|---|---|---|
+| Physics | equations | engine | engine | engine | real |
+| Camera | rendered | rendered | rendered | rendered | real |
+| Autopilot | own loop | own loop | real PX4 | real PX4 | real |
+| Flight board | none | none | desktop | real Pixhawk | real |
+
+</div>
+
+<Row ratio="4 / 3">
+  <Figure src={gz} alt="Simulated quadrotor in Gazebo flying near a board with four ArUco markers" caption="An early simulation in Gazebo, with a four-marker target." />
+  <Figure src={tel} alt="Telemetry screen with the drone and target paths, the camera image and plots of height and thrust" caption="Telemetry from that simulation: both paths, the camera view, height and thrust." />
+</Row>
+
+## Flights
+
+<Row cols={3}>
+  <Video id="biymy_xmEV0" title="Following a Dingo ground robot while it drives and turns" poster={dingo} />
+  <Video id="eg1aWfruynA" title="Hovering over a static marker" poster={hover} />
+  <Video id="y9cGrpiaRao" title="Changing height in flight: 4 to 5 seconds per step, within 1 cm" poster={depth} />
+</Row>
+
+## What limits it
+
+The field of view, not the motors. At 1.2 m the target has about 0.6 to 0.7 m of room before it leaves the image, while thrust has a wide margin. In simulation the drone held a 10 m/s wind that built up over 8 minutes, but a sudden step of about 3.4 m/s was already the edge, because the observer needs time to learn the push.
+
+<Row cols={3} ratio="3 / 4">
+  <Figure src={flight} alt="The F450 quadrotor hovering above a yellow Dingo ground robot that carries an ArUco marker" caption="Hovering over the Dingo. The drone only sees the marker on its back." />
+  <Figure src={bench} alt="F450 quadrotor on a table next to its radio transmitter, battery and charger" caption="The F450: Pixhawk 6C Mini, Raspberry Pi 5 and a wide camera facing down." />
+  <Figure src={talk} alt="David Soni holding the F450 in front of a screen with the presentation title" caption="Final semester presentation, December 2026." />
+</Row>

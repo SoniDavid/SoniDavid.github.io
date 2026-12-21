@@ -1,0 +1,106 @@
+---
+// Four runs of the figure eight on shared axes: path, position error and commanded speed.
+// Curves are traced from the lab report by scripts/trace-xarm.py.
+import { Image } from 'astro:assets';
+import data from '../data/xarm-runs.json';
+import pNone from '../assets/xarm/path-none.png';
+import pSine from '../assets/xarm/path-sine.png';
+import pRandom from '../assets/xarm/path-random.png';
+import pFiltered from '../assets/xarm/path-filtered.png';
+const runs = [
+  { id: 'none', name: 'No disturbance', img: pNone, rmse: '32.4', alt: 'the robot stays close to the target' },
+  { id: 'sine', name: 'Sine wave', img: pSine, rmse: '78.0', alt: 'the robot draws a smaller, narrower eight' },
+  { id: 'random', name: 'Random noise', img: pRandom, rmse: '79.3', alt: 'the robot draws a smaller, irregular eight' },
+  { id: 'filtered', name: 'Random noise + filter', img: pFiltered, rmse: '81.1', alt: 'the robot still draws a smaller eight' },
+] as const;
+const W = 260, H = 128, L = 30, R = 6, T = 8, B = 20;
+const x = (t: number) => +(L + (t / 60) * (W - L - R)).toFixed(1);
+const y = (v: number, max: number) => +(H - B - (v / max) * (H - T - B)).toFixed(1);
+const line = (e: number[]) => 'M' + e.map((v, i) => `${x(i * 0.5)} ${y(v, 130)}`).join('L');
+const band = (s: number[][]) =>
+  'M' + s.map((v, i) => `${x((i + 0.5) * 0.4)} ${y(v[1], 13)}`).join('L') + 'L' + [...s].reverse().map((v, i) => `${x((s.length - i - 0.5) * 0.4)} ${y(Math.min(v[0], v[1] - 0.25), 13)}`).join('L') + 'Z';
+---
+<figure class="runs" tabindex="0" aria-label="Error and speed charts of four runs. Use the left and right arrow keys to read values.">
+  <div class="key"><span><i class="target"></i>Target path</span><span><i class="robot"></i>Robot path and its error</span><span><i class="speed"></i>Commanded speed</span></div>
+  <div class="grid">
+    {runs.map((r) => (
+      <section data-run={r.id}>
+        <h3>{r.name}</h3>
+        <Image src={r.img} alt={`Figure eight, ${r.name.toLowerCase()}: ${r.alt}`} widths={[280, 560]} sizes="260px" />
+        <p class="lab"><span>Position error, mm</span><output data-e>RMSE {r.rmse}</output></p>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Position error over 60 seconds, RMSE ${r.rmse} millimeters`}>
+          {[0, 50, 100].map((v) => <><line class="g" x1={L} x2={W - R} y1={y(v, 130)} y2={y(v, 130)} /><text x={L - 5} y={y(v, 130) + 4} text-anchor="end">{v}</text></>)}
+          <path class="err" d={line(data[r.id].error)} />
+          <line class="cross off" y1={T} y2={H - B} />
+          {[0, 30, 60].map((t) => <text x={x(t)} y={H - 4} text-anchor={t === 0 ? 'start' : t === 60 ? 'end' : 'middle'}>{t} s</text>)}
+        </svg>
+        <p class="lab"><span>Speed, cm/s</span><output data-s>limit 12</output></p>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Range of the commanded speed over 60 seconds">
+          {[0, 6].map((v) => <><line class="g" x1={L} x2={W - R} y1={y(v, 13)} y2={y(v, 13)} /><text x={L - 5} y={y(v, 13) + 4} text-anchor="end">{v}</text></>)}
+          <path class="spd" d={band(data[r.id].speed)} />
+          <line class="lim" x1={L} x2={W - R} y1={y(12, 13)} y2={y(12, 13)} /><text x={L - 5} y={y(12, 13) + 4} text-anchor="end">12</text>
+          <line class="cross off" y1={T} y2={H - B} />
+          {[0, 30, 60].map((t) => <text x={x(t)} y={H - 4} text-anchor={t === 0 ? 'start' : t === 60 ? 'end' : 'middle'}>{t} s</text>)}
+        </svg>
+      </section>
+    ))}
+  </div>
+  <figcaption>First 60 seconds of each run, traced from the plots in our lab report. The eight is 30 cm tall. The speed band runs from the lowest to the highest command in each instant, so a thin line at 12 means the command is stuck at its limit.</figcaption>
+</figure>
+<style>
+  .runs:focus-visible { outline: 3px solid var(--yellow); outline-offset: 8px; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-family: var(--menu); margin-bottom: 1.2rem; }
+  .key span { display: flex; align-items: center; gap: 0.6rem; }
+  .key i { width: 22px; height: 3px; border-radius: 2px; }
+  .target { background: var(--soft); } .robot { background: var(--yellow); } .key .speed { height: 14px; width: 14px; background: #3d9be0; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+  h3 { font: 400 1.05rem/1.3 var(--menu); margin: 0 0 0.7rem; color: var(--text); }
+  section :global(img) { display: block; width: 100%; border: 3px solid var(--frame); border-radius: 4px; }
+  .lab { display: flex; justify-content: space-between; gap: 0.5rem; margin: 1rem 0 0.2rem; font-family: var(--menu); font-size: 0.9rem; color: var(--soft); }
+  output { color: var(--text); white-space: nowrap; }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  text { fill: var(--soft); font: 11px var(--menu); }
+  .g { stroke: #2d2a72; stroke-width: 1; }
+  .err { fill: none; stroke: var(--yellow); stroke-width: 2; stroke-linejoin: round; }
+  .spd { fill: #3d9be0; }
+  .lim { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .cross.off { display: none; }
+  .cross { stroke: var(--text); stroke-width: 1; }
+  figcaption { color: var(--soft); font-size: 0.98rem; margin-top: 1rem; max-width: 80ch; }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.4rem; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } section :global(img) { width: 62%; margin: 0 auto; } h3 { text-align: center; } }
+</style>
+<script>
+  import data from '../data/xarm-runs.json';
+  const L = 30, R = 6, W = 260;
+  type Id = keyof typeof data;
+  document.querySelectorAll<HTMLElement>('.runs').forEach((fig) => {
+    const secs = [...fig.querySelectorAll<HTMLElement>('[data-run]')];
+    const start = secs.map((s) => [...s.querySelectorAll('output')].map((o) => o.textContent));
+    let t = 30;
+    const show = (v: number) => {
+      t = Math.max(0, Math.min(60, Math.round(v * 2) / 2));
+      const px = String(L + (t / 60) * (W - L - R));
+      secs.forEach((s) => {
+        const d = data[s.dataset.run as Id], [lo, hi] = d.speed[Math.min(149, Math.floor(t / 0.4))];
+        s.querySelectorAll('.cross').forEach((c) => { c.classList.remove("off"); c.setAttribute('x1', px); c.setAttribute('x2', px); });
+        s.querySelector('[data-e]')!.textContent = `${Math.round(d.error[t * 2])} at ${t} s`;
+        s.querySelector('[data-s]')!.textContent = hi - lo < 0.5 ? `${Math.round(hi)} at ${t} s` : `${lo.toFixed(0)} to ${hi.toFixed(0)} at ${t} s`;
+      });
+    };
+    const reset = () => secs.forEach((s, i) => {
+      s.querySelectorAll('.cross').forEach((c) => c.classList.add("off"));
+      s.querySelectorAll('output').forEach((o, j) => (o.textContent = start[i][j]));
+    });
+    fig.querySelectorAll('svg').forEach((svg) => {
+      const at = (e: PointerEvent) => { const b = svg.getBoundingClientRect(); show((((e.clientX - b.left) / b.width) * W - L) / (W - L - R) * 60); };
+      svg.addEventListener('pointermove', at); svg.addEventListener('pointerdown', at);
+      svg.addEventListener('pointerleave', reset);
+    });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); show(t + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    fig.addEventListener('blur', reset);
+  });
+</script>

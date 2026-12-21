@@ -1,0 +1,16 @@
+---
+interface Props { steps: { name: string; note: string }[]; }
+const { steps } = Astro.props;
+---
+<ol class="flow">{steps.map((s) => <li><strong>{s.name}</strong><span>{s.note}</span></li>)}</ol>
+<style>
+  .flow { list-style: none; margin: 1.8rem 0; padding: 0; display: flex; gap: 2rem; }
+  li { flex: 1; position: relative; border: 3px solid var(--frame-dim); border-radius: 6px; background: var(--night-2); padding: 0.9rem; min-width: 0; }
+  li:not(:last-child)::after { content: ''; position: absolute; right: -1.75rem; top: 50%; width: 15px; height: 18px; translate: 0 -50%; background: url(/art/cursor.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+  strong { display: block; font: 400 1.05rem/1.25 var(--menu); color: var(--cyan); margin-bottom: 0.35rem; }
+  span { font-size: 0.95rem; line-height: 1.4; display: block; }
+  @media (max-width: 860px) {
+    .flow { flex-direction: column; }
+    li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -1.7rem; translate: -50% 0; rotate: 90deg; }
+  }
+</style>

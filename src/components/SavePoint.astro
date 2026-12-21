@@ -1,0 +1,37 @@
+---
+import { links } from '../data/profile';
+const rows = [
+  ['Email', links.email, `mailto:${links.email}`],
+  ['LinkedIn', 'in/sonidavid46', links.linkedin],
+  ['GitHub', 'SoniDavid', links.github],
+  ['Instagram', '@sonidavid46', links.instagram],
+  ['CV', 'PDF', links.cv],
+];
+---
+<div class="save">
+  <div class="spot"><img class="px" src="/art/crystal.png" width="24" height="32" alt="" /></div>
+  <div class="win">
+    <ul>
+      {rows.map(([k, v, href]) => <li><a href={href}><span class="k">{k}</span><span class="v">{v}</span></a></li>)}
+    </ul>
+  </div>
+</div>
+<style>
+  .save { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: center; }
+  .spot { display: grid; place-items: center; padding: 1rem; background: radial-gradient(ellipse 45% 12% at 50% 92%, #3f63e6 0 60%, transparent 62%); }
+  .spot img { width: 144px; height: auto; animation: float 2.4s steps(6) infinite alternate; }
+  @keyframes float { to { transform: translateY(-14px); } }
+  .win { padding: 0.8rem; }
+  ul { list-style: none; margin: 0; padding: 0; font: 400 1.15rem/1.4 var(--menu); }
+  a { position: relative; display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.7rem 0.8rem 0.7rem 2.4rem; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+  a:hover, a:focus-visible { color: var(--yellow); }
+  a:hover::before, a:focus-visible::before { content: ''; position: absolute; left: 0.6rem; top: 50%; width: 20px; height: 24px; translate: 0 -50%; background: url(/art/cursor.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+  .k { color: var(--cyan); }
+  @media (max-width: 700px) {
+    .save { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .spot img { width: 96px; }
+    ul { font-size: 1rem; }
+    .win { padding: 0.4rem; }
+    a { grid-template-columns: 4.8rem 1fr; gap: 0.6rem; padding: 0.7rem 0.3rem 0.7rem 1.8rem; }
+  }
+</style>

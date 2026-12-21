@@ -1,0 +1,67 @@
+---
+title: VantTec autonomous boat
+short: VantTec boat
+order: 2
+sprite: vanttec
+summary: Leading a 27-person team that builds an autonomous surface vessel and races it at RoboBoat in Florida.
+role: ASV team leader and software lead
+dates: Oct 2023 – May 2026
+status: RoboBoat 2024–2026, finalist team
+results:
+  - { value: "27", label: team members led }
+  - { value: "3", label: "RoboBoat editions, 2024 to 2026" }
+stack: [ROS 2, C++, LiDAR, ZED cameras, TensorRT, Gazebo]
+cover: ../../assets/vanttec/usv-flag.jpg
+coverAlt: The VantTec autonomous boat on the water, with a Mexican flag on its electronics box
+---
+import Figure from '../../components/Figure.astro';
+import Row from '../../components/Row.astro';
+import buoys from '../../assets/vanttec/usv-buoys.jpg';
+import course from '../../assets/vanttec/usv-course.jpg';
+import dock from '../../assets/vanttec/dock-2025.jpg';
+import elec from '../../assets/vanttec/electronics.jpg';
+import usvdock from '../../assets/vanttec/usv-dock.jpg';
+import sim from '../../assets/vanttec/auv-sim.jpg';
+import auv from '../../assets/vanttec/auv.jpg';
+import t25 from '../../assets/vanttec/team-2025.jpg';
+import t26 from '../../assets/vanttec/team-2026.jpg';
+
+## The boat
+
+VantTec is a student group at Tec de Monterrey that builds autonomous vehicles. Its surface vessel, the ASV, is a small catamaran that has to find buoys, plan around them and finish tasks with nobody at the controls. Every year it competes in RoboNation's RoboBoat.
+
+I joined in October 2023, worked on software, and led the ASV project and its 27 members from mid 2025 to early 2026.
+
+<Row ratio="3 / 2">
+  <Figure src={course} alt="The boat sailing past red and green buoys" caption="On the RoboBoat course, 2026." />
+  <Figure src={usvdock} alt="The boat approaching a floating dock with a yellow buoy next to it" caption="Approaching the dock." />
+</Row>
+
+## What I worked on
+
+- **Perception.** Combined a VLP-16 LiDAR with ZED and ZED2i cameras, using a Kalman filter and Perspective-n-Point, so the boat could place objects farther away than stereo depth allows.
+- **Detection.** Ran YOLO models with TensorRT and DeepStream in real time on Jetson Orin Nano and NX.
+- **Simulation.** Built Gazebo Harmonic worlds with custom waves for the boat and the underwater vehicle, to test before touching water.
+- **Leadership.** Planned the work of the whole team, from software to competition week.
+
+<Row cols={3} ratio="3 / 4">
+  <Figure src={elec} alt="David Soni with both hands inside the boat's electronics box" caption="Working on the electronics box." />
+  <Figure src={buoys} alt="The boat on choppy water with three buoys behind it" caption="LiDAR on the mast, cameras below it." />
+  <Figure src={auv} alt="Top view of the underwater vehicle with its blue and white frame" caption="The AUV, VantTec's underwater vehicle." />
+</Row>
+
+## Going underwater
+
+I also worked on the AUV: control and thrust allocation for a fully actuated vehicle, and a ROS 2 package with its hydrodynamic model and low-level controller.
+
+<Row ratio="3 / 2">
+  <Figure src={sim} alt="The underwater vehicle in a simulated swimming pool with gates" caption="The AUV in its simulated pool." />
+  <Figure src={dock} alt="David Soni on a dock at sunset with the boat floating next to them" caption="At the dock with the boat, RoboBoat 2025." />
+</Row>
+
+## The team
+
+<Row ratio="3 / 2">
+  <Figure src={t26} alt="The 2026 VantTec team behind the boat at RoboBoat" caption="RoboBoat 2026." />
+  <Figure src={t25} alt="The 2025 VantTec team behind the boat at RoboBoat" caption="RoboBoat 2025." />
+</Row>

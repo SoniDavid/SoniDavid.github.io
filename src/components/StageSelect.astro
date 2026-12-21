@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { stages: CollectionEntry<'projects'>[]; }
+const { stages } = Astro.props;
+const start = 4; // centre tile
+---
+<div class="select">
+  <ol class="grid">
+    {stages.map((s, i) => (
+      <li>
+        <a href={`/projects/${s.id}/`} class:list={['tile', { on: i === start }]} data-i={i}>
+          <span class="screen"><img class="px" src={`/art/${s.data.sprite}.png`} width="32" height="32" alt="" /></span>
+          <span class="name">{s.data.short}</span>
+          <span class="sum">{s.data.summary}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <div class="win info" aria-hidden="true">
+    {stages.map((s, i) => (
+      <div class:list={['card', { on: i === start }]} data-i={i}>
+        <div class="shot"><Image src={s.data.cover} alt="" widths={[420, 840]} sizes="420px" /></div>
+        <h3>{s.data.title}</h3>
+        <p>{s.data.summary}</p>
+        <dl>
+          <div><dt>When</dt><dd>{s.data.dates}</dd></div>
+          <div><dt>Status</dt><dd>{s.data.status}</dd></div>
+          <div><dt>Uses</dt><dd>{s.data.stack.slice(0, 4).join(', ')}</dd></div>
+        </dl>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .select { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.6rem; align-items: stretch; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .tile { display: block; text-decoration: none; color: var(--text); text-align: center; border-radius: 6px; }
+  .screen { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; border: 4px solid var(--frame-dim);
+    background: repeating-linear-gradient(180deg, #1d1b57 0 4px, #232167 4px 8px); box-shadow: 0 0 0 3px #0a0924, inset 0 0 0 4px #0a0924; }
+  .screen img { width: min(128px, 66%); }
+  .name { display: block; font: 400 1.05rem/1.2 var(--menu); margin-top: 0.65rem; }
+  .sum { display: none; }
+  .tile:focus-visible { outline: none; }
+  .on .screen, .tile:focus-visible .screen { border-color: var(--yellow); background: repeating-linear-gradient(180deg, #2b41b4 0 4px, #304ac8 4px 8px); }
+  .on .name { color: var(--yellow); }
+  .on .screen::before { content: ''; position: absolute; inset: -11px; pointer-events: none; animation: blink 0.7s steps(1) infinite;
+    --c: var(--yellow); --s: 18px; --w: 5px;
+    background:
+      linear-gradient(var(--c) 0 0) 0 0 / var(--s) var(--w), linear-gradient(var(--c) 0 0) 0 0 / var(--w) var(--s),
+      linear-gradient(var(--c) 0 0) 100% 0 / var(--s) var(--w), linear-gradient(var(--c) 0 0) 100% 0 / var(--w) var(--s),
+      linear-gradient(var(--c) 0 0) 0 100% / var(--s) var(--w), linear-gradient(var(--c) 0 0) 0 100% / var(--w) var(--s),
+      linear-gradient(var(--c) 0 0) 100% 100% / var(--s) var(--w), linear-gradient(var(--c) 0 0) 100% 100% / var(--w) var(--s);
+    background-repeat: no-repeat; }
+  .on .screen img { animation: hop 0.6s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes hop { 50% { transform: translateY(-6%); } }
+  .info { display: grid; padding: 1.3rem; }
+  .card { grid-area: 1 / 1; visibility: hidden; }
+  .card.on { visibility: visible; }
+  .shot { border: 3px solid var(--frame); border-radius: 4px; overflow: hidden; margin-bottom: 1.1rem; background: var(--term); }
+  .shot :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .card h3 { margin-bottom: 0.6rem; }
+  .card p { margin-bottom: 0.7rem; }
+  .card dl { margin: 1rem 0 0; font-family: var(--menu); line-height: 1.45; }
+  .card dl div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.8rem; padding: 0.2rem 0; }
+  .card dt { color: var(--cyan); }
+  .card dd { margin: 0; }
+  @media (max-width: 860px) {
+    .select { grid-template-columns: minmax(0, 1fr); }
+    .info { display: none; }
+  }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .tile { display: grid; grid-template-columns: 96px 1fr; column-gap: 1.1rem; text-align: left; align-content: center; }
+    .screen { grid-row: 1 / 3; align-self: start; }
+    .name { margin: 0.1rem 0 0.25rem; font-size: 1.2rem; color: var(--yellow); }
+    .sum { display: block; font-size: 0.98rem; line-height: 1.45; color: var(--soft); }
+    .on .screen { border-color: var(--frame-dim); }
+    .on .screen::before { display: none; }
+  }
+</style>
+<script>
+  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const pick = (i: number) => [tiles, cards].forEach((set) => set.forEach((el, j) => el.classList.toggle('on', i === j)));
+  tiles.forEach((t, i) => {
+    t.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i));
+    t.addEventListener('focus', () => pick(i));
+    t.addEventListener('keydown', (e) => {
+      const cols = getComputedStyle(t.closest('.grid')!).gridTemplateColumns.split(' ').length;
+      const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols } as Record<string, number>)[e.key];
+      if (!step) return;
+      const next = tiles[i + step];
+      if (next) { e.preventDefault(); next.focus(); }
+    });
+  });
+</script>

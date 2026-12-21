@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/profile/portrait.jpg';
+import pixel from '../assets/profile/portrait-pixel.png';
+import { profile, equipment, spoken } from '../data/profile';
+---
+<div class="status">
+  <div class="win who">
+    <button class="face" type="button" aria-pressed="false" aria-label="Show the real photo">
+      <img class="px pix" src={pixel.src} width="168" height="197" alt="Pixel-art portrait of David Soni kneeling next to a small two-legged robot at ROSCon 2026" />
+      <Image class="real" src={photo} widths={[450, 900]} sizes="380px" alt="David Soni kneeling next to a small two-legged robot at ROSCon 2026" loading="eager" />
+    </button>
+    <div class="bio">{profile.bio.map((p) => <p>{p}</p>)}</div>
+  </div>
+  <div class="win equip">
+    <h3>Equipment</h3>
+    <dl>
+      {equipment.map((e) => <div><dt>{e.slot}</dt><dd>{e.items.join(', ')}</dd></div>)}
+    </dl>
+  </div>
+  <div class="win spoken">
+    <h3>Speaks</h3>
+    <dl>{spoken.map((s) => <div><dt>{s.name}</dt><dd>{s.level}</dd></div>)}</dl>
+  </div>
+</div>
+<style>
+  .status { display: grid; grid-template-columns: 2fr 1fr; gap: 1.4rem; }
+  .win { padding: 1.5rem; }
+  .who { grid-column: 1 / -1; display: grid; grid-template-columns: 380px 1fr; gap: 2rem; align-items: center; }
+  .face { position: relative; padding: 0; border: 4px solid var(--frame); border-radius: 6px; overflow: hidden; background: none; cursor: pointer; aspect-ratio: 168 / 197; width: 100%; }
+  .face :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .face :global(.real) { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s steps(4); }
+  .face:hover :global(.real), .face[aria-pressed='true'] :global(.real) { opacity: 1; }
+  .bio { max-width: 70ch; }
+  .bio p:last-child { margin: 0; }
+  h3 { color: var(--yellow); margin-bottom: 0.9rem; }
+  dl { margin: 0; font-family: var(--menu); line-height: 1.5; }
+  dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0.35rem 0; }
+  dt { color: var(--cyan); }
+  dd { margin: 0; }
+  .spoken dl div { grid-template-columns: 1fr auto; }
+  @media (max-width: 760px) {
+    .status { grid-template-columns: minmax(0, 1fr); }
+    .who { grid-template-columns: minmax(0, 1fr); }
+    .face { max-width: 300px; margin-inline: auto; }
+    .equip dl div { grid-template-columns: 6rem 1fr; }
+  }
+</style>
+<script>
+  const f = document.querySelector<HTMLButtonElement>('.face')!;
+  f.addEventListener('click', () => {
+    const on = f.getAttribute('aria-pressed') !== 'true';
+    f.setAttribute('aria-pressed', String(on));
+  });
+</script>

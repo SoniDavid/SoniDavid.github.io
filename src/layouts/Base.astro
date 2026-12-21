@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import { links, profile } from '../data/profile';
+interface Props { title: string; description: string; image?: string; }
+const { title, description, image = '/art/share.png' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const nav = [['About', '/#about'], ['Projects', '/#projects'], ['Experience', '/#experience'], ['Contact', '/#contact']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/png" href="/art/crystal-icon.png" />
+    <meta name="theme-color" content="#100e35" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="/">{profile.name}</a>
+        <ul>
+          {nav.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+          <li><a href={links.cv}>CV</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap">
+      <p>{profile.fullName}, {profile.location}.</p>
+    </footer>
+  </body>
+</html>
+<style>
+  header { position: sticky; top: 0; z-index: 20; background: var(--night); border-bottom: 3px solid #2d2a72; }
+  nav { display: flex; justify-content: space-between; align-items: center; min-height: 3.5rem; gap: 1rem; }
+  .brand { font: 400 1.7rem/1 var(--display); color: var(--text); text-decoration: none; white-space: nowrap; }
+  ul { display: flex; gap: clamp(0.9rem, 2.4vw, 2rem); list-style: none; margin: 0; padding: 0; font: 400 1rem/1 var(--menu); }
+  li a { color: var(--soft); text-decoration: none; display: block; padding: 0.6rem 0; }
+  li a:hover { color: var(--yellow); }
+  footer { padding: 2.5rem 0 3rem; color: var(--soft); font-size: 0.95rem; }
+  @media (max-width: 620px) {
+    nav { flex-direction: column; gap: 0; padding: 0.5rem 0 0.2rem; align-items: stretch; }
+    ul { justify-content: space-between; gap: 0.5rem; font-size: 0.92rem; }
+    .brand { font-size: 1.5rem; }
+  }
+</style>

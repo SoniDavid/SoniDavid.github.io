@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({ params: { slug: p.id }, props: { p, prev: all[(i + all.length - 1) % all.length], next: all[(i + 1) % all.length] } }));
+}
+const { p, prev, next } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+const share = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const stats = [['Role', d.role], ['When', d.dates], ['Status', d.status], ['Stack', d.stack.join(', ')], ...(d.team.length ? [['Team', d.team.join(', ')]] : [])];
+---
+<Base title={`${d.title} | David Soni`} description={d.summary} image={share.src}>
+  <article>
+    <div class="wrap">
+      <a class="back" href="/#projects">Back to projects</a>
+      <header class="head">
+        <img class="px" src={`/art/${d.sprite}.png`} width="32" height="32" alt="" />
+        <div><h1>{d.title}</h1><p>{d.summary}</p></div>
+      </header>
+      <div class="intro">
+        <div class="shot"><Image src={d.cover} alt={d.coverAlt} widths={[600, 1000, 1400]} sizes="(max-width: 860px) 92vw, 660px" loading="eager" /></div>
+        <div class="win stats">
+          <dl>{stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {d.repo && <a class="btn" href={d.repo}>View code</a>}
+        </div>
+      </div>
+      {d.results.length > 0 && <dl class="results">{d.results.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+      <div class="body"><Content /></div>
+      <nav class="pager" aria-label="Other projects">
+        <a class="btn" href={`/projects/${prev.id}/`}>Previous: {prev.data.short}</a>
+        <a class="btn" href={`/projects/${next.id}/`}>Next: {next.data.short}</a>
+      </nav>
+    </div>
+  </article>
+</Base>
+<style>
+  article { padding-top: 1.6rem; }
+  .back { font-family: var(--menu); }
+  .head { display: grid; grid-template-columns: auto 1fr; gap: 1.8rem; align-items: center; margin: 1.6rem 0 2.2rem; }
+  .head img { width: 128px; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 0.92; color: var(--yellow); }
+  .head p { margin: 0.8rem 0 0; font-size: 1.18rem; max-width: 60ch; }
+  .intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.6rem; }
+  .shot { border: 4px solid var(--frame); border-radius: 8px; overflow: hidden; background: var(--term); max-height: 30rem; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .stats { padding: 1.3rem 1.4rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+  .stats .btn { align-self: flex-start; }
+  .stats dl { margin: 0; font-family: var(--menu); line-height: 1.5; }
+  .stats dl div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.8rem; padding: 0.35rem 0; }
+  .stats dt { color: var(--cyan); }
+  dd { margin: 0; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1.4rem 2rem; margin: 2.4rem 0 0; }
+  .results div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .results dd { font: 400 3.2rem/1 var(--display); color: var(--green); }
+  .results dt { color: var(--soft); line-height: 1.4; }
+  .body { margin-top: 2.6rem; }
+  .body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 2rem; }
+  .body > :global(*) { grid-column: 1 / -1; }
+  .body > :global(h2) { grid-column: 1; font-size: 2.4rem; margin: 2.4rem 0 0.8rem; }
+  .body > :global(p), .body > :global(ul) { grid-column: 2; max-width: 68ch; }
+  .body > :global(h2 + p), .body > :global(h2 + ul) { margin-top: 2.4rem; }
+  .body > :global(figure) { margin: 1.8rem 0; }
+  .body :global(ul) { padding-left: 1.2rem; }
+  .body :global(li) { margin: 0.35rem 0; }
+  .body :global(.scroll) { overflow-x: auto; margin: 1.8rem 0; }
+  .body :global(table) { border-collapse: collapse; font-family: var(--menu); font-size: 1rem; width: 100%; }
+  .body :global(th), .body :global(td) { text-align: left; padding: 0.55rem 0.9rem; border-bottom: 2px solid #2d2a72; }
+  .body :global(th) { color: var(--cyan); font-weight: 400; }
+  .pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 3.5rem; }
+  @media (max-width: 860px) { .intro { grid-template-columns: minmax(0, 1fr); } .body { display: block; } .body > :global(h2 + p), .body > :global(h2 + ul) { margin-top: 0; } }
+  @media (max-width: 620px) { .body :global(th), .body :global(td) { padding: 0.5rem 0.45rem; font-size: 0.86rem; } .head { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; } .head img { width: 96px; } .head p { font-size: 1.08rem; } }
+</style>

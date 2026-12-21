@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { experience } from '../data/profile';
+---
+<ol class="log">
+  {experience.map((q) => (
+    <li class="win">
+      <div class="top">
+        <h3>{q.title}</h3>
+        <span class:list={['tag', { active: q.active }]}>{q.active ? 'In progress' : 'Cleared'}</span>
+      </div>
+      <p class="meta">{q.org}<br />{q.dates}</p>
+      <ul>{q.points.map((p) => <li>{p}</li>)}</ul>
+      {q.photos.length > 0 && <div class:list={['photos', { two: q.photos.length === 2 }]}>{q.photos.map((p) => <Image src={p.src} alt={p.alt} widths={[340, 680]} sizes="(max-width: 760px) 40vw, 340px" />)}</div>}
+    </li>
+  ))}
+</ol>
+<style>
+  .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+  .win { padding: 1.4rem 1.6rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto auto 1fr; column-gap: 2rem; }
+  .top { display: contents; }
+  h3 { grid-column: 1; }
+  .tag { grid-column: 1; grid-row: 3; font: 400 0.95rem/1 var(--menu); color: var(--soft); align-self: start; }
+  .tag::before { content: '✔ '; }
+  .tag.active { color: var(--green); }
+  .tag.active::before { content: '▶ '; }
+  .meta { grid-column: 1; font-family: var(--menu); color: var(--cyan); margin: 0.6rem 0; line-height: 1.5; }
+  ul { grid-column: 2; grid-row: 1 / 4; margin: 0; padding-left: 1.1rem; align-self: center; }
+  ul li { margin: 0.35rem 0; }
+  ul li::marker { color: var(--yellow); content: '▪ '; }
+  .photos { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
+  .photos.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photos :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 25%; border: 3px solid var(--frame); border-radius: 4px; }
+  .photos.two :global(img) { aspect-ratio: 2 / 1; }
+  @media (max-width: 760px) {
+    .photos, .photos.two { gap: 0.6rem; }
+    .photos :global(img:first-child:nth-last-child(3)) { grid-column: 1 / -1; }
+    .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .win { display: block; padding: 1.2rem; }
+    ul { margin-top: 0.9rem; }
+    .tag { display: inline-block; margin-top: 0.6rem; }
+  }
+</style>

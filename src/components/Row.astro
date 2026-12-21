@@ -1,0 +1,10 @@
+---
+interface Props { cols?: 2 | 3; ratio?: string; }
+const { cols = 2, ratio = 'auto' } = Astro.props;
+---
+<div class="row" style={`--n:${cols};--r:${ratio}`}><slot /></div>
+<style>
+  .row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.4rem; align-items: start; margin: 1.8rem 0; }
+  .row :global(figure > img), .row :global(video) { aspect-ratio: var(--r); object-fit: cover; }
+  @media (max-width: 700px) { .row { grid-template-columns: minmax(0, 1fr); } }
+</style>
