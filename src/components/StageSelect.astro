@@ -83,16 +83,40 @@ const start = 4; // centre tile
 <script>
   const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
   const cards = [...document.querySelectorAll<HTMLElement>('.card')];
-  const pick = (i: number) => [tiles, cards].forEach((set) => set.forEach((el, j) => el.classList.toggle('on', i === j)));
+  const grid = tiles[0]?.closest<HTMLElement>('.grid');
+  let cur = Math.max(0, tiles.findIndex((t) => t.classList.contains('on')));
+  const pick = (i: number) => {
+    cur = i;
+    [tiles, cards].forEach((set) => set.forEach((el, j) => el.classList.toggle('on', i === j)));
+  };
   tiles.forEach((t, i) => {
     t.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i));
     t.addEventListener('focus', () => pick(i));
-    t.addEventListener('keydown', (e) => {
-      const cols = getComputedStyle(t.closest('.grid')!).gridTemplateColumns.split(' ').length;
-      const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols } as Record<string, number>)[e.key];
-      if (!step) return;
-      const next = tiles[i + step];
-      if (next) { e.preventDefault(); next.focus(); }
-    });
+  });
+  // On screen enough to be the thing being looked at
+  const inView = () => {
+    if (!grid) return false;
+    const r = grid.getBoundingClientRect();
+    const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return seen > Math.min(r.height, innerHeight) * 0.5;
+  };
+  addEventListener('keydown', (e) => {
+    if (!grid || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = document.activeElement;
+    const onTile = a instanceof HTMLElement && tiles.includes(a);
+    // Leave keys alone while typing in the terminal or using any other control
+    if (!onTile && a && a !== document.body && a !== document.documentElement) return;
+    if (!onTile && !inView()) return;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    if (e.key === 'Enter' && !onTile) { e.preventDefault(); tiles[cur].click(); return; }
+    const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols } as Record<string, number>)[e.key];
+    if (!step) return;
+    const col = cur % cols;
+    if ((e.key === 'ArrowRight' && col === cols - 1) || (e.key === 'ArrowLeft' && col === 0)) { e.preventDefault(); return; }
+    const next = cur + step;
+    if (next < 0 || next >= tiles.length) return; // top or bottom row: let the page scroll
+    e.preventDefault();
+    pick(next);
+    tiles[next].focus({ preventScroll: true });
   });
 </script>
