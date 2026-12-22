@@ -16,12 +16,13 @@ results:
   - { value: "100%", label: "marker lock: hovering, in fan wind and over the moving target" }
   - { value: "7 cm", label: median offset while hovering at 1.2 m }
   - { value: "3 of 3", label: moving-target flights clean }
-  - { value: "0.4 N", label: "steady push from a fan, estimated and rejected in flight" }
+  - { value: "99.4%", label: "marker lock while following a 0.4 m/s figure-8 with a fan blowing" }
 ---
 import Video from '../../components/Video.astro';
 import Figure from '../../components/Figure.astro';
 import Row from '../../components/Row.astro';
 import Flow from '../../components/Flow.astro';
+import FxtesoMission from '../../components/FxtesoMission.astro';
 import hover from '../../assets/fxteso/poster-hover.jpg';
 import depth from '../../assets/fxteso/poster-depth.jpg';
 import dingo from '../../assets/fxteso/poster-dingo.jpg';
@@ -80,6 +81,14 @@ The vision, observer and controller code is the same in all five stages. Each st
   <Video id="eg1aWfruynA" title="Hovering over a static marker" poster={hover} />
   <Video id="y9cGrpiaRao" title="Changing height in flight: 4 to 5 seconds per step, within 1 cm" poster={depth} />
 </Row>
+
+## Results
+
+The drone follows the Dingo through a figure-8, in calm air and with a fan blowing across the room. With the fan on it drifts further from the marker, but it never loses it.
+
+<FxtesoMission />
+
+Hovering at 1.2 m in calm air, the median offset was 5 cm. During the figure-8 it was 16 cm in calm air and 41 cm with the fan, and the camera kept the marker in view 99.8% and 99.4% of the time.
 
 ## What limits it
 

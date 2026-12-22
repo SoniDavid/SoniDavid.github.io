@@ -158,6 +158,90 @@ S.roscon = () => {
   return g;
 };
 
+// ---------- Hero-only robots ----------
+// Automated pallet stacker in the style of the Linde 1173 series (no logo): mast, loaded forks, LiDAR and beacon
+S['stacker-solo'] = () => {
+  const g = new Grid(32, 31);
+  g.r(13, 3, 3, 25, 'G').r(13, 3, 1, 25, 'L').r(15, 3, 1, 25, 'D');
+  g.r(2, 13, 11, 2, 'L').r(2, 15, 11, 12, 'R').r(2, 15, 2, 12, 'r').r(2, 25, 11, 2, 'N').r(7, 17, 4, 3, 'N').r(8, 18, 2, 1, 'C');
+  g.r(4, 10, 4, 3, 'N').r(5, 11, 2, 1, 'C').r(10, 10, 2, 3, 'Y').p(10, 10, 'W');
+  g.r(16, 8, 2, 16, 'D').r(16, 21, 15, 1, 'G');
+  g.r(18, 8, 12, 11, 'T').r(18, 8, 12, 1, 'P').r(18, 13, 12, 1, 't').r(23, 8, 2, 5, 'y').r(23, 14, 2, 5, 'y');
+  g.r(17, 19, 14, 1, 't').r(17, 20, 2, 3, 'q').r(23, 20, 2, 3, 'q').r(29, 20, 2, 3, 'q').r(17, 23, 14, 1, 't');
+  g.r(14, 26, 17, 2, 'D').r(14, 26, 17, 1, 'G');
+  g.outline();
+  g.o(7, 27, 2.6, 'K').o(7, 27, 1.2, 'G').o(28, 28, 1.5, 'K').p(28, 28, 'G');
+  return g;
+};
+
+// Holybro X500-style quadrotor: carbon X frame, GPS mast, tall landing gear
+S['x500-solo'] = () => {
+  const g = new Grid(32, 20);
+  g.r(0, 4, 11, 1, 'L').r(21, 4, 11, 1, 'L').r(3, 4, 5, 1, 'W').r(24, 4, 5, 1, 'W');
+  g.r(4, 5, 3, 2, 'G').r(25, 5, 3, 2, 'G').r(3, 7, 26, 1, 'D');
+  g.r(11, 6, 10, 4, 'N').r(11, 6, 10, 1, 'D').r(15, 2, 1, 4, 'G').r(13, 0, 5, 2, 'L').r(13, 0, 5, 1, 'W');
+  g.r(12, 10, 8, 2, 'B').r(12, 10, 8, 1, 'C').p(4, 7, 'E').p(27, 7, 'R');
+  g.l(13, 12, 10, 17, 'D').l(18, 12, 21, 17, 'D').r(7, 18, 7, 1, 'G').r(18, 18, 7, 1, 'G');
+  return g.outline();
+};
+
+// Fully actuated hexacopter: rotors tilted in alternating directions
+S['hexa-solo'] = () => {
+  const g = new Grid(32, 20);
+  g.r(3, 9, 26, 1, 'G');
+  [3, 10, 21, 28].forEach((m, i) => {
+    const up = i % 2 ? [5, 3] : [3, 5];
+    g.r(m - 1, 7, 3, 2, 'D').r(m, 5, 1, 2, 'G').l(m - 3, up[0], m + 3, up[1], 'L');
+  });
+  g.r(12, 7, 8, 5, 'B').r(12, 7, 8, 1, 'C').r(14, 12, 4, 2, 'N').p(15, 13, 'C').p(13, 9, 'E').p(18, 9, 'Y');
+  g.l(13, 14, 11, 17, 'D').l(18, 14, 20, 17, 'D').r(9, 18, 4, 1, 'G').r(19, 18, 4, 1, 'G');
+  return g.outline();
+};
+
+// The VantTec catamaran without its sea, for the pool
+S['vanttec-solo'] = () => {
+  const g = new Grid(32, 25);
+  g.r(9, 5, 5, 3, 'D').r(9, 6, 5, 1, 'C').r(11, 8, 1, 7, 'L');
+  g.r(13, 10, 13, 6, 'B').r(13, 10, 13, 1, 'L').r(13, 15, 13, 1, 'b');
+  g.r(18, 11, 2, 4, 'e').r(20, 11, 2, 4, 'W').r(22, 11, 2, 4, 'R').p(20, 13, 't').p(21, 12, 'q');
+  g.r(4, 17, 25, 2, 'W').r(3, 19, 26, 2, 'W').r(5, 21, 23, 2, 'L').r(7, 23, 19, 1, 'G').r(9, 19, 13, 2, 'B').r(11, 19, 6, 1, 'C');
+  return g.r(26, 14, 2, 3, 'D').outline();
+};
+
+// Test pool: tiled walls, water and a lane rope
+S.pool = () => {
+  const g = new Grid(72, 14);
+  for (let x = 3; x < 69; x++) {
+    const s = Math.round(Math.sin(x / 2.4) * 0.6);
+    for (let y = 4 + s; y < 12; y++) g.p(x, y, y === 4 + s ? 'W' : y < 8 ? 'C' : 'c');
+  }
+  for (let x = 4; x < 68; x++) g.p(x, 4, x % 4 < 2 ? 'R' : 'W');
+  const tile = (x, y, w, h) => { g.r(x, y, w, h, 'L'); for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i % 3 === 0 || j % 3 === 0) g.p(i, j, 'G'); };
+  tile(1, 2, 2, 11); tile(69, 2, 2, 11); tile(1, 12, 70, 1);
+  g.r(0, 1, 4, 1, 'W').r(68, 1, 4, 1, 'W');
+  g.r(0, 2, 1, 12, 'K').r(71, 2, 1, 12, 'K').r(0, 13, 72, 1, 'K').r(0, 0, 4, 1, 'K').r(68, 0, 4, 1, 'K');
+  return g;
+};
+
+// Item icons for the favourites menu
+S['icon-games'] = () => {
+  const g = new Grid(16, 16);
+  g.r(2, 1, 12, 13, 'G').r(2, 1, 12, 1, 'L').r(3, 2, 10, 1, 'D').r(4, 4, 8, 6, 'B').r(5, 5, 6, 1, 'C').r(5, 7, 4, 1, 'W');
+  g.r(3, 11, 10, 1, 'D').r(4, 14, 8, 1, 'Y');
+  return g.outline();
+};
+S['icon-books'] = () => {
+  const g = new Grid(16, 16);
+  g.r(3, 2, 10, 12, 'r').r(3, 2, 2, 12, 'R').r(13, 3, 1, 11, 'W').r(7, 5, 4, 1, 'Y').r(7, 7, 4, 1, 'Y').r(6, 11, 6, 1, 'o');
+  return g.outline();
+};
+S['icon-music'] = () => {
+  const g = new Grid(16, 16);
+  g.l(13, 1, 8, 7, 'q', 2).r(12, 0, 3, 2, 'N');
+  g.o(5, 11, 4, 'O').o(8, 8, 2.6, 'O').l(3, 13, 13, 1, 'P').r(6, 9, 2, 2, 'K').r(2, 12, 3, 2, 'q');
+  return g.outline();
+};
+
 // Save-point crystal
 S.crystal = () => {
   const g = new Grid(24, 32);

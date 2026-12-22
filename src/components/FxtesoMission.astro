@@ -1,0 +1,131 @@
+---
+// Latest hardware flights (17 Dec 2026), calm vs fan: top view and offset to the marker over time.
+// Data from the flight bags via scripts/export-fxteso.py (motion capture, same loaders as the paper figures).
+import raw from '../data/fxteso-mission.json';
+type Run = { T: number; phases: [string, number, number][]; marks: [number, string][]; t: number[]; offset_cm: number[]; drone: number[][]; marker: number[][]; dropouts: number[] };
+const data = raw as unknown as Record<'calm' | 'fan', Run>;
+const runs = [
+  { id: 'calm', name: 'Calm air', run: data.calm },
+  { id: 'fan', name: 'Fan blowing', run: data.fan },
+] as const;
+
+// Top view: shared metres-to-pixels scale, y up.
+const X0 = -1.7, X1 = 2.1, Y0 = -0.95, Y1 = 1.45, TW = 400, S = TW / (X1 - X0), TH = Math.round((Y1 - Y0) * S);
+const px = (v: number) => +((v - X0) * S).toFixed(1);
+const py = (v: number) => +((Y1 - v) * S).toFixed(1);
+const start = (r: Run) => r.t.findIndex((t) => t >= r.phases[0][2]); // after the release, once the drone is over the marker
+const path = (r: Run, xy: number[][]) => { const i0 = start(r); return 'M' + xy[0].slice(i0).map((x, i) => `${px(x)} ${py(xy[1][i0 + i])}`).join('L'); };
+
+// Offset over time, same axes for both runs.
+const W = 400, H = 170, L = 34, R = 8, T = 26, B = 22, YMAX = 80;
+const t0 = (r: Run) => r.phases[0][2];
+const ox = (r: Run, t: number) => +(L + ((t - t0(r)) / (r.T - t0(r))) * (W - L - R)).toFixed(1);
+const oy = (v: number) => +(H - B - (Math.min(v, YMAX) / YMAX) * (H - T - B)).toFixed(1);
+const offset = (r: Run) => { const i0 = start(r); return 'M' + r.offset_cm.slice(i0).map((v, i) => `${ox(r, r.t[i0 + i])} ${oy(v)}`).join('L'); };
+const label = (n: string) => n.replace('hover ', '');
+const ticks = (r: Run) => [30, 60, 90, 120, 150].filter((t) => t > t0(r) + 4 && t < r.T - 4);
+const median = (r: Run, phase: string) => { const [, a, b] = r.phases.find((p) => p[0] === phase)!; const v = r.offset_cm.filter((_, i) => r.t[i] >= a && r.t[i] <= b).sort((p, q) => p - q); return Math.round(v[v.length >> 1]); };
+---
+<figure class="mission" tabindex="0" aria-label="Top view and offset charts of two flights. Use the left and right arrow keys to move through time.">
+  <div class="key"><span><i class="marker"></i>Marker on the ground robot</span><span><i class="calm"></i>Drone, calm air</span><span><i class="fan"></i>Drone, fan blowing</span></div>
+  <div class="grid">
+    {runs.map(({ id, name, run }) => (
+      <section data-run={id}>
+        <h3>{name}</h3>
+        <svg class="top" viewBox={`0 0 ${TW} ${TH}`} role="img" aria-label={`Top view, ${name.toLowerCase()}: the drone's ground track around the marker's figure-8`}>
+          {[-1, 0, 1, 2].map((v) => <line class="g" x1={px(v)} x2={px(v)} y1="0" y2={TH} />)}
+          {[-0.5, 0, 0.5, 1].map((v) => <line class="g" x1="0" x2={TW} y1={py(v)} y2={py(v)} />)}
+          <path class="mk" d={path(run, run.marker)} />
+          <path class={`dr ${id}`} d={path(run, run.drone)} />
+          <circle class="dot-m off" r="6" />
+          <circle class={`dot-d ${id} off`} r="5" />
+          <text x={px(2) - 4} y={TH - 6} text-anchor="end">1 m grid</text>
+        </svg>
+        <p class="lab"><span>Offset to the marker, cm</span><output>figure-8 median {median(run, 'figure-8')}</output></p>
+        <svg class="off-t" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Offset to the marker over time, ${name.toLowerCase()}; median ${median(run, 'figure-8')} centimetres during the figure-8`}>
+          {run.phases.slice(1).map(([n, a, b], i) => (
+            <>
+              {i % 2 === 0 && <rect class="band" x={ox(run, a)} y={T - 4} width={ox(run, b) - ox(run, a)} height={H - B - T + 4} />}
+              <text class="ph" x={(ox(run, a) + ox(run, b)) / 2} y={T - 9} text-anchor="middle">{label(n)}</text>
+            </>
+          ))}
+          {[0, 40, 80].map((v) => <><line class="g" x1={L} x2={W - R} y1={oy(v)} y2={oy(v)} /><text x={L - 5} y={oy(v) + 4} text-anchor="end">{v}</text></>)}
+          {run.marks.map(([t, m]) => <><line class="mark" x1={ox(run, t)} x2={ox(run, t)} y1={T - 4} y2={H - B} /><text class="mk-t" x={ox(run, t) + 4} y={T + 10}>{m}</text></>)}
+          <path class={`ln ${id}`} d={offset(run)} />
+          <line class="cross off" y1={T - 4} y2={H - B} />
+          {ticks(run).map((t) => <text x={ox(run, t)} y={H - 5} text-anchor="middle">{t} s</text>)}
+        </svg>
+      </section>
+    ))}
+  </div>
+  <figcaption>Two flights, measured by motion capture. The ground robot drives a figure-8 about 3 m long at 0.4 m/s while the drone holds 1.5 m above it. Charts start once the drone has settled over the marker; time counts from the moment the camera takes control.</figcaption>
+</figure>
+<style>
+  .mission:focus-visible { outline: 3px solid var(--yellow); outline-offset: 8px; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-family: var(--menu); margin-bottom: 1.2rem; }
+  .key span { display: flex; align-items: center; gap: 0.6rem; }
+  .key i { width: 22px; height: 4px; border-radius: 2px; }
+  .key .marker { height: 7px; background: #6b6fa8; }
+  .key .calm { background: #3d9be0; } .key .fan { background: #c98a00; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem; }
+  h3 { font: 400 1.1rem/1.3 var(--menu); margin: 0 0 0.6rem; color: var(--text); }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .top { border: 3px solid var(--frame); border-radius: 4px; background: #0b0a2a; }
+  text { fill: var(--soft); font: 12px var(--menu); }
+  .ph { fill: var(--text); }
+  .g { stroke: #2d2a72; stroke-width: 1; }
+  .mk { fill: none; stroke: #6b6fa8; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+  .dr, .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .calm { stroke: #3d9be0; } .fan { stroke: #c98a00; }
+  circle.calm { fill: #3d9be0; } circle.fan { fill: #c98a00; }
+  .dot-d, .dot-m { stroke: #0b0a2a; stroke-width: 2; }
+  .dot-m { fill: var(--text); }
+  .band { fill: #1a1852; }
+  .mark { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .mk-t { fill: var(--text); }
+  .lab { display: flex; justify-content: space-between; gap: 0.5rem; margin: 1rem 0 0.2rem; font-family: var(--menu); font-size: 0.9rem; color: var(--soft); }
+  output { color: var(--text); white-space: nowrap; }
+  .off { display: none; }
+  .cross { stroke: var(--text); stroke-width: 1; }
+  figcaption { color: var(--soft); font-size: 0.98rem; margin-top: 1rem; max-width: 80ch; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  import raw from '../data/fxteso-mission.json';
+  type Run = { T: number; phases: [string, number, number][]; marks: [number, string][]; t: number[]; offset_cm: number[]; drone: number[][]; marker: number[][]; dropouts: number[] };
+  const data = raw as unknown as Record<'calm' | 'fan', Run>;
+  const W = 400, L = 34, R = 8, X0 = -1.7, Y1 = 1.45, S = 400 / 3.8;
+  type Id = 'calm' | 'fan';
+  document.querySelectorAll<HTMLElement>('.mission').forEach((fig) => {
+    const secs = [...fig.querySelectorAll<HTMLElement>('[data-run]')];
+    const first = secs.map((s) => s.querySelector('output')!.textContent);
+    let frac = 0.5;
+    const show = (f: number, only?: HTMLElement) => {
+      frac = Math.max(0, Math.min(1, f));
+      secs.filter((s) => !only || s === only).forEach((s) => {
+        const r = data[s.dataset.run as Id], a = r.phases[0][2], t = a + frac * (r.T - a);
+        const i = Math.min(r.t.length - 1, Math.max(0, Math.round(t / 0.2)));
+        const x = String(L + frac * (W - L - R));
+        const c = s.querySelector('.cross')!; c.classList.remove('off'); c.setAttribute('x1', x); c.setAttribute('x2', x);
+        const put = (sel: string, xy: number[][]) => { const d = s.querySelector(sel)!; d.classList.remove('off'); d.setAttribute('cx', String((xy[0][i] - X0) * S)); d.setAttribute('cy', String((Y1 - xy[1][i]) * S)); };
+        put('.dot-m', r.marker); put('.dot-d', r.drone);
+        const ph = r.phases.find((p) => r.t[i] >= p[1] && r.t[i] <= p[2])?.[0] ?? '';
+        s.querySelector('output')!.textContent = `${Math.round(r.offset_cm[i])} cm at ${Math.round(r.t[i])} s, ${ph}`;
+      });
+    };
+    const reset = () => secs.forEach((s, k) => {
+      s.querySelectorAll('.cross, circle').forEach((c) => c.classList.add('off'));
+      s.querySelector('output')!.textContent = first[k];
+    });
+    fig.querySelectorAll<SVGSVGElement>('.off-t').forEach((svg) => {
+      const at = (e: PointerEvent) => { const b = svg.getBoundingClientRect(); show((((e.clientX - b.left) / b.width) * W - L) / (W - L - R), svg.closest<HTMLElement>('[data-run]')!); };
+      svg.addEventListener('pointermove', at); svg.addEventListener('pointerdown', at);
+      svg.addEventListener('pointerleave', reset);
+    });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); show(frac + (e.key === 'ArrowRight' ? 0.01 : -0.01));
+    });
+    fig.addEventListener('blur', reset);
+  });
+</script>

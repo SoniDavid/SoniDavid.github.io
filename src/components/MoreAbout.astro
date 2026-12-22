@@ -1,0 +1,37 @@
+---
+import { whyRobotics, favorites } from '../data/profile';
+---
+<div class="more">
+  <div class="win why">
+    <h3>Why robotics</h3>
+    {whyRobotics.map((p) => <p>{p}</p>)}
+  </div>
+  <div class="win items">
+    <h3>Get to know me</h3>
+    <div class="cols">
+      {favorites.map((f) => (
+        <section>
+          <h4><img class="px" src={`/art/${f.icon}.png`} width="16" height="16" alt="" />{f.kind}</h4>
+          <ul>
+            {f.items.map((i) => <li>{i.name}{'by' in i && i.by && <span class="by">{i.by}</span>}</li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .more { display: grid; gap: 1.4rem; }
+  .win { padding: 1.5rem; }
+  h3 { color: var(--yellow); margin-bottom: 0.9rem; }
+  .why p { max-width: 75ch; }
+  .why p:last-child { margin-bottom: 0; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
+  h4 { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.8rem; font: 400 1.2rem/1 var(--menu); color: var(--cyan); }
+  h4 img { width: 32px; height: 32px; }
+  ul { list-style: none; margin: 0; padding: 0; font-family: var(--menu); line-height: 1.35; }
+  li { position: relative; padding: 0.45rem 0 0.45rem 1.4rem; }
+  li::before { content: ''; position: absolute; left: 0; top: 0.75rem; width: 8px; height: 8px; background: var(--frame); }
+  .by { display: block; color: var(--soft); font-size: 0.9rem; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
+</style>

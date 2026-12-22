@@ -16,9 +16,9 @@ export const profile = {
   role: 'Robotics developer working on control, computer vision and simulation.',
   location: 'Monterrey, Mexico',
   bio: [
-    "I'm a robotics developer with a major interest in control and computer vision. Lately I've been diving into reinforcement learning, optimal control and simulation for digital-twin robots.",
-    "I'm pursuing a B.S. in Robotics and Digital Systems Engineering at Tecnológico de Monterrey. I work on UAV control at the Robotics System Control Laboratory and I'm a robotics software intern at Dematic (KION Group), where I use ROS 2 and Isaac Sim.",
-    "Away from the keyboard I read, play guitar, take photos and play videogames, especially RPGs and JRPGs. Recommendations for any of these are more than welcome, and I'll gladly talk for hours about them.",
+    "I'm a robotics developer with a major interest in different control techniques and computer vision perception. Lately I've been diving into reinforcement learning, optimal control and emulation-focused simulation for high fidelity validation.",
+    "I'm currently pursuing a B.S. in Robotics and Digital Systems Engineering at Tecnológico de Monterrey as a 7th semester student. I work on UAV control at the Robotics System Control Laboratory and I'm a robotics software intern at Dematic (KION Group), where I use ROS 2, Gazebo, Isaac Sim and different communication protocols.",
+    "Away from the keyboard I am a full time nerd. I love reading, playing guitar, taking photos and playing videogames, especially RPGs and JRPGs. Recommendations for any of these are more than welcome, and I'll gladly talk for hours about them. In fact, this website was created inspired by the aesthetics of FINAL FANTASY VI, one of my favorite games of all time.",
   ],
 };
 
@@ -100,4 +100,34 @@ export const experience = [
     points: ['Average 97/100, GPA 4.0.'],
     photos: [],
   },
+];
+
+export const whyRobotics = [
+  'Robotics is where programming and electronics stop being abstract and become something you can watch move. That is what got me into robotics competitions in middle school, kept me in them through high school, and led me to study robotics.',
+  'I like that no single subject is enough. A robot needs physics, math, programming, electronics, design and some creativity, and it fails in interesting ways when one of them is missing.',
+  'Mobile robots are my favourite, whether they fly, swim, sail or drive. They have to face the real world: wind, waves, people and uneven ground. Their dynamics make control a real problem, and perception, planning and control all have to work together for them to get anywhere on their own.',
+  "I don't have one destination in mind. I want to keep learning and stay open to new areas, and I'm always happy to talk robots with anyone who is curious.",
+];
+
+export const favorites = [
+  { kind: 'Games', icon: 'icon-games', items: [
+    { name: 'FINAL FANTASY VI' },
+    { name: "The Legend of Zelda: Majora's Mask" },
+    { name: 'NieR:Automata' },
+    { name: 'The Legend of Heroes: Trails series' },
+    { name: 'Persona series' },
+  ] },
+  { kind: 'Books', icon: 'icon-books', items: [
+    { name: 'Dune', by: 'Frank Herbert' },
+    { name: 'Do Androids Dream of Electric Sheep?', by: 'Philip K. Dick' },
+    { name: 'The Metamorphosis', by: 'Franz Kafka' },
+    { name: 'Anything by Friedrich Nietzsche' },
+  ] },
+  { kind: 'Music', icon: 'icon-music', items: [
+    { name: 'Foo Fighters' },
+    { name: 'Ado' },
+    { name: 'Pxndx' },
+    { name: 'Muse' },
+    { name: 'My Chemical Romance' },
+  ] },
 ];

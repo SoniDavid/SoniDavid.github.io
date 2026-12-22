@@ -6,14 +6,20 @@ import StatusScreen from '../components/StatusScreen.astro';
 import StageSelect from '../components/StageSelect.astro';
 import QuestLog from '../components/QuestLog.astro';
 import SavePoint from '../components/SavePoint.astro';
+import MoreAbout from '../components/MoreAbout.astro';
 const stages = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 <Base title="David Soni, robotics developer" description="Robotics developer from Monterrey, Mexico, working on control, computer vision and simulation: drones, boats, quadrupeds and embedded systems.">
   <section class="hero">
     <div class="wrap"><Terminal stages={stages.map((s) => ({ id: s.id, title: s.data.title }))} /></div>
     <div class="ground" aria-hidden="true">
+      <img class="px pool" src="/art/pool.png" width="72" height="14" alt="" />
+      <img class="px boat" src="/art/vanttec-solo.png" width="32" height="25" alt="" />
       <img class="px fly" src="/art/fxteso-solo.png" width="32" height="18" alt="" />
+      <img class="px x500" src="/art/x500-solo.png" width="32" height="20" alt="" />
+      <img class="px hexa" src="/art/hexa-solo.png" width="32" height="20" alt="" />
       <img class="px a" src="/art/puzzlebot-solo.png" width="32" height="32" alt="" />
+      <img class="px s" src="/art/stacker-solo.png" width="32" height="31" alt="" />
       <img class="px b" src="/art/truck-solo.png" width="32" height="32" alt="" />
       <img class="px c" src="/art/go2-solo.png" width="32" height="32" alt="" />
     </div>
@@ -21,19 +27,37 @@ const stages = (await getCollection('projects')).sort((a, b) => a.data.order - b
   <section id="about" class="wrap"><h2>About</h2><StatusScreen /></section>
   <section id="projects" class="wrap"><h2>Projects</h2><p class="hint">Pick a stage. Arrow keys work too.</p><StageSelect stages={stages} /></section>
   <section id="experience" class="wrap"><h2>Experience</h2><QuestLog /></section>
+  <section id="more" class="wrap"><h2>More about me</h2><MoreAbout /></section>
   <section id="contact" class="wrap"><h2>Contact</h2><SavePoint /></section>
 </Base>
 <style>
   .hero { position: relative; padding: clamp(1.5rem, 5vh, 3.5rem) 0 9.5rem; background: #100e35 url(/art/skyline.png) calc(50% + 250px) bottom / auto 100% repeat-x; image-rendering: pixelated; overflow: hidden; }
   .ground { position: absolute; inset: auto 0 0; height: 8rem; border-bottom: 6px solid #2d2a72; }
   .ground img { position: absolute; bottom: 0; width: 96px; height: auto; }
-  .hero > .wrap > :global(.term) { max-width: 740px; }
-  .ground .fly { bottom: 21rem; left: 76%; width: 128px; animation: hover 1.6s steps(4) infinite alternate; }
-  .a { left: 14%; } .b { left: 38%; } .c { left: 72%; }
+  .hero > .wrap > :global(.term) { max-width: 920px; }
+  .ground .fly { bottom: 19rem; left: 80%; width: 128px; animation: hover 1.6s steps(4) infinite alternate; }
+  .ground .x500 { bottom: 31rem; left: 84%; width: 112px; animation: hover 1.9s steps(4) infinite alternate; }
+  .ground .hexa { bottom: 4.5rem; left: 86%; width: 104px; animation: hover 1.3s steps(4) infinite alternate-reverse; }
+  .ground .pool { left: 1%; width: 216px; }
+  .ground .boat { left: calc(1% + 64px); bottom: 15px; width: 96px; animation: bob 1.2s steps(2) infinite alternate; }
+  .a { left: 21%; } .s { left: 33%; } .b { left: 46%; } .c { left: 64%; }
   @keyframes hover { to { transform: translateY(-12px); } }
+  @keyframes bob { to { transform: translateY(3px); } }
   section[id] { padding-top: clamp(3.5rem, 9vw, 6rem); }
   h2 { margin-bottom: 1.6rem; }
   .hint { margin: -0.9rem 0 1.6rem; color: var(--soft); }
-  @media (max-width: 1080px) { .ground .fly { bottom: 4.6rem; left: 56%; width: 96px; } .hero { background-position: center bottom; } }
-  @media (max-width: 620px) { .ground img { width: 64px; } .hero { padding-bottom: 7.5rem; } .ground { height: 6rem; } .ground .fly { bottom: 3.4rem; width: 64px; } .a { left: 4%; } .b { left: 30%; } .c { left: 78%; } .hint { display: none; } }
+  @media (max-width: 1280px) { .ground .x500 { display: none; } .ground .fly { bottom: 4.6rem; left: 54%; width: 104px; } }
+  @media (max-width: 1080px) {
+    .hero { background-position: center bottom; }
+    .ground img { width: 72px; } .ground .pool { width: 162px; } .ground .boat { left: calc(1% + 48px); bottom: 11px; width: 72px; }
+    .ground .fly { width: 88px; } .ground .hexa { width: 80px; bottom: 5rem; left: 88%; }
+    .a { left: 24%; } .s { left: 36%; } .b { left: 49%; } .c { left: 70%; }
+  }
+  @media (max-width: 620px) {
+    .ground img { width: 56px; } .hero { padding-bottom: 7.5rem; } .ground { height: 6rem; } .hint { display: none; }
+    .ground .pool { width: 108px; } .ground .boat { left: calc(1% + 32px); bottom: 7px; width: 48px; }
+    .ground .fly { bottom: 3.4rem; left: 50%; width: 60px; }
+    .ground .hexa, .ground .b { display: none; }
+    .a { left: 32%; } .s { left: 58%; } .c { left: 80%; }
+  }
 </style>

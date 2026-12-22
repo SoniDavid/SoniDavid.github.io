@@ -8,12 +8,12 @@ const { stages } = Astro.props;
   <div class="screen">
     <div class="log" aria-hidden="true">
       <p class="line"><span class="ps">soni@monterrey:~$</span> <span class="cmd">sudo systemctl start david-soni.service</span></p>
-      <p class="line"><b>[<i>  OK  </i>]</b> Started control.service<span class="opt"> - Sliding mode, NMPC, LQG</span></p>
-      <p class="line"><b>[<i>  OK  </i>]</b> Started vision.service<span class="opt"> - Visual servoing, detection, LiDAR fusion</span></p>
-      <p class="line"><b>[<i>  OK  </i>]</b> Started simulation.service<span class="opt"> - Gazebo, Isaac Sim, MuJoCo</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started control.service<span class="opt"> - Sliding mode, NMPC, LQG, observers, RL (PPO)</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started vision.service<span class="opt"> - Visual servoing, detection, stereo depth, LiDAR fusion, point clouds</span></p>
+      <p class="line"><b>[<i>  OK  </i>]</b> Started simulation.service<span class="opt"> - Gazebo, Isaac Sim, MuJoCo, emulation</span></p>
       <p class="line gap"><span class="dot">●</span> david-soni.service - Robotics Developer</p>
       <p class="line ind">Loaded: loaded (/mx/monterrey/david-soni.service; enabled)</p>
-      <p class="line ind">Active: <span class="ok">active (running)</span> since Aug 2023</p>
+      <p class="line ind">Active: <span class="ok">active (running)</span> since Sep 2004</p>
     </div>
     <h1>{profile.name}</h1>
     <p class="role">{profile.role}</p>
@@ -37,6 +37,7 @@ const { stages } = Astro.props;
   .line { margin: 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
   .gap { margin-top: 0.9rem; color: var(--text); }
   .ind { padding-left: 2ch; }
+  .line:has(> b) { padding-left: 9ch; text-indent: -9ch; }
   b { font-weight: 400; color: var(--frame-dim); }
   i, .ok, .dot { font-style: normal; color: var(--green); }
   .ps { color: var(--cyan); }
@@ -93,7 +94,7 @@ const { stages } = Astro.props;
 
   const print = (s: string, cls = '') => { const p = document.createElement('p'); p.textContent = s; p.className = cls; out.append(p); };
   const go = (href: string, msg: string) => { print(msg); setTimeout(() => (location.href = href), 350); };
-  const status = 'david-soni.service - Robotics Developer\n  Active: active (running)\n  Tasks: control, vision, simulation, guitar practice';
+  const status = 'david-soni.service - Robotics Developer\n  Active: active (running)\n  Tasks: control, vision, simulation, emulation, guitar practice';
 
   const run = (raw: string) => {
     const [cmd, ...args] = raw.trim().replace(/^sudo\s+/, '').split(/\s+/);

@@ -1,16 +1,16 @@
 ---
-title: Quadruped that learns to climb stairs
-short: Go2 stairs
+title: Quadruped that learns rough terrain and stairs
+short: Go2 terrain
 order: 3
 sprite: go2
-summary: Reinforcement learning for a simulated Unitree Go2 that climbs 15 cm stairs from a noisy LiDAR map.
+summary: Reinforcement learning for a simulated Unitree Go2 that walks over rough ground and climbs 15 cm stairs from a noisy LiDAR map.
 role: Personal research project
 dates: Nov – Dec 2026
 status: Simulation only
 results:
   - { value: "91%", label: "of 15 cm stair climbs completed with a noisy LiDAR map" }
-  - { value: "72%", label: "with the same recipe, before training on map errors" }
-  - { value: "8", label: "training seeds per recipe, to rule out luck" }
+  - { value: "29 of 32", label: "runs on a mixed rough-terrain world without a fall" }
+  - { value: "0 of 336", label: "falls in robustness tests: 1.5 kg extra, slippery feet, 40 ms delay, motor damping" }
 stack: [MuJoCo MJX, JAX, PPO, Python, ONNX]
 repo: https://github.com/SoniDavid/go2_mjx_rl
 cover: ../../assets/go2/rough.jpg
@@ -33,13 +33,21 @@ import robot from '../../assets/go2/robot.jpg';
 
 ## The goal
 
-Teach a four-legged robot to climb real-size stairs, and find out which parts of the training matter. The policy is trained with PPO in MuJoCo MJX, then tested in a separate and stricter simulator setup: full collisions, motor torque and speed limits, and a height map built from a simulated chin LiDAR that drifts and arrives 0.1 s late.
+Teach a four-legged robot to walk over rough ground and climb real-size stairs, and find out which parts of the training matter. The policy is trained with PPO in MuJoCo MJX, then tested in a separate and stricter simulator setup: full collisions, motor torque and speed limits, and a height map built from a simulated chin LiDAR that drifts and arrives 0.1 s late.
 
 There was no robot available, so everything here is simulation. The robot-side code is ready to run the same policy.
 
+## Rough terrain
+
+Training runs on a grid of twelve terrain types: stairs, boxes, slopes, gaps, stepping stones, waves and more. A curriculum moves each robot to harder tiles as it gets better, following Isaac Lab's rough-terrain task for ANYmal.
+
 <Figure src={terrains} alt="Grid of twelve training terrains, among them stairs, boxes, slopes, gaps, stepping stones and waves" caption="Twelve kinds of training terrain, shown at high difficulty." sizes="(max-width: 1120px) 92vw, 1120px" />
 
-## What I learned
+The final policy was then tested in the stricter simulator on a fixed rough world with stairs up and down, boxes, random rough ground and slopes. It stayed on its feet in 29 of 32 runs. It is still a stair specialist and walked slowly there, so a policy tuned for mixed terrain is the next step.
+
+On flat ground it went through 336 runs without a fall, under six conditions: as designed, with no joint damping, with extra damping, carrying 1.5 kg more, with slippery feet and with commands arriving 40 ms late. It also stayed up when pushed, including with pushes three times stronger.
+
+## Stairs: what I learned
 
 - **Point the robot at the stairs.** In a 40-run experiment planned in advance, every recipe that did not aim the walking commands at the stairs climbed nothing.
 - **A late map is fine, a misplaced one is not.** Map content arriving 0.1 s late cost nothing. Reading the map from a pose 40 ms old cut climbs from 78% to 32%.
@@ -50,9 +58,9 @@ There was no robot available, so everything here is simulation. The robot-side c
   <Clip src="/media/go2-desc13.mp4" poster={desc} label="Go2 walking down 13 cm stairs, seen from both sides" caption="Going down 13 cm steps." />
 </Row>
 
-## Results
+## Stair results
 
-Eight training seeds per recipe, 300 climbs of 15 cm stairs per policy.
+Eight training seeds per recipe, to rule out luck, and 300 climbs of 15 cm stairs per policy.
 
 <div class="scroll">
 
