@@ -296,10 +296,5 @@ fill(city, rgb('#120f3b'), rgb('#120f3b'));
 for (let x = 0; x < W; ) { const w = 5 + Math.floor(rnd() * 12), h = 4 + Math.floor(rnd() ** 2 * 34), top = city[x] - h; for (let i = 0; i < w; i++) for (let y = top; y < H; y++) set(x + i, y, rgb('#151143')); for (let i = 1; i < w - 1; i += 2) for (let y = top + 2; y < city[x] + 14; y += 3) if (rnd() > 0.62) set(x + i, y, rgb(rnd() > 0.25 ? '#ffd27a' : '#7fd8f2')); x += w + Math.floor(rnd() * 4); }
 for (let x = 0; x < W; x++) for (let y = 240; y < H; y++) set(x, y, (y - 240) / 30 * 16 > bay[y % 4][x % 4] ? rgb('#100e35') : [px[(y * W + x) * 3], px[(y * W + x) * 3 + 1], px[(y * W + x) * 3 + 2]]);
 await sharp(px, { raw: { width: W, height: H, channels: 3 } }).png({ palette: true, colours: 48, dither: 0 }).toFile('public/art/skyline.png');
-// Share card, 1200x630
-const big = async (n, w) => sharp(`public/art/${n}.png`).resize(w, null, { kernel: 'nearest' }).toBuffer();
-const title = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300"><text x="600" y="150" text-anchor="middle" font-family="Jersey 15, monospace" font-size="170" fill="#ffd84a">David Soni</text><text x="600" y="225" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#f7f6ff">Robotics developer: control, vision, simulation</text></svg>');
-await sharp('public/art/skyline.png').resize(1494, 630, { kernel: 'nearest' }).extract({ left: 147, top: 0, width: 1200, height: 630 })
-  .composite([{ input: title, left: 0, top: 10 }, { input: await big('puzzlebot-solo', 160), left: 180, top: 480 }, { input: await big('go2-solo', 160), left: 860, top: 480 }, { input: await big('fxteso-solo', 160), left: 520, top: 330 }])
-  .png({ palette: true }).toFile('public/art/share.png');
+// The share card is rendered in a browser by scripts/make-share.mjs, so it uses the site's real fonts.
 console.log('art done');
